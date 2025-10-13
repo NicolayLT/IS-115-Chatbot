@@ -1,89 +1,80 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Music bot</title>
+    <title>Chat - AI Chatbot</title>
     <link rel="stylesheet" href="assets/css/stylesheet.css">
 </head>
 <body>
-    <div class="container">
+    <div class="chat-container">
         <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <h2>Chats</h2>
-            </div>
-            <nav class="chat-list">
-                <a href="#" class="chat-item active">Chat 1</a>
-            </nav>
-            <div class="sidebar-footer">
-                <div class="user-info">
-                    <p class="username"><?php echo htmlspecialchars($_SESSION['username']); ?></p>
-                    <a href="?logout=1" class="logout-link">Logout</a>
-                </div>
-            </div>
-        </aside>
+        <div class="sidebar">
+            <h3>Chat Sessions</h3>
+            
+            <form method="POST" style="margin-bottom: 15px;">
+                <button type="submit" name="new_session" class="new-chat-btn">+ New Chat</button>
+            </form>
+            
+            <ul class="session-list">
+                <?php foreach ($userSessions as $session): ?>
+                    <li class="session-item <?= (isset($_SESSION['current_session_id']) && $_SESSION['current_session_id'] == $session['id']) ? 'active' : '' ?>">
+                        <a href="?page=chat&load_session=<?= $session['id'] ?>" style="color: inherit; text-decoration: none; display: block;">
+                            <?= htmlspecialchars($session['title']) ?>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+            
+            <a href="?logout" class="logout-link">Logout</a>
+        </div>
 
         <!-- Main Chat Area -->
-        <main class="chat-area">
-            <!-- Header -->
-            <header class="chat-header">
-                <h1>Music bot</h1>
-                <div class="user-icon">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
-                </div>
-            </header>
-
-            <!-- Messages -->
-            <div id="chatbox" class="messages">
-                <?php if (empty($_SESSION['chat'])): ?>
+        <div class="main-content">
+            <div class="chat-header">
+                <h2>AI Chatbot</h2>
+                <p>Welcome, <?= htmlspecialchars($_SESSION['username'] ?? 'User') ?>!</p>
+            </div>
+            
+            <div class="chat-messages">
+                <?php 
+                $chatHistory = $chatController->getChatHistory();
+                if (empty($chatHistory)): 
+                ?>
                     <div class="empty-state">
-                        <p>Start a conversation...</p>
+                        <h3>No messages yet</h3>
+                        <p>Start a conversation by typing a message below</p>
                     </div>
                 <?php else: ?>
-                    <?php foreach ($_SESSION['chat'] as $msg): ?>
-                        <?php if ($msg['role'] === 'user'): ?>
-                            <div class="message-group user-message">
-                                <div class="message-label">You</div>
-                                <div class="message-bubble">
-                                    <?php echo nl2br(htmlspecialchars($msg['text'])); ?>
-                                </div>
-                            </div>
-                        <?php else: ?>
-                            <div class="message-group ai-message">
-                                <div class="message-label">Ai</div>
-                                <div class="message-bubble">
-                                    <?php echo nl2br(htmlspecialchars($msg['text'])); ?>
-                                </div>
-                            </div>
-                        <?php endif; ?>
+                    <?php foreach ($chatHistory as $msg): ?>
+                        <div class="message <?= htmlspecialchars($msg['role']) ?>">
+                            <strong><?= $msg['role'] === 'user' ? 'You' : 'AI' ?>:</strong>
+                            <?= nl2br(htmlspecialchars($msg['message'])) ?>
+                        </div>
                     <?php endforeach; ?>
                 <?php endif; ?>
             </div>
 
-            <!-- Input Area -->
-            <div class="input-area">
-                <form method="post" class="chat-form" id="chatForm">
-                    <div class="input-container">
-                        <input 
-                            type="text" 
-                            name="user" 
-                            id="messageInput"
-                            placeholder="Ask anything..." 
-                            required 
-                            autocomplete="off"
-                        />
-                        <button type="button" class="clear-btn" name="clear" value="1" onclick="if(confirm('Clear chat?')) this.form.submit();">x</button>
-                        <button type="submit" class="send-btn" style="display:none;">Send</button>
+            <div class="chat-input-form">
+                <form method="POST">
+                    <textarea 
+                        name="message" 
+                        class="chat-input" 
+                        placeholder="Type your message here..." 
+                        rows="3"
+                        required
+                    ></textarea>
+                    
+                    <div class="button-group">
+                        <button type="submit">Send Message</button>
+                        <button type="submit" name="clear" class="clear-btn" 
+                                onclick="return confirm('Clear current chat?')">
+                            Clear Chat
+                        </button>
                     </div>
                 </form>
             </div>
-        </main>
+        </div>
     </div>
-
-    <script src="assets/js/main.js"></script>
 </body>
 </html>
