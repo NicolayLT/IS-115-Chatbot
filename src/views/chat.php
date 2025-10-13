@@ -29,6 +29,9 @@
             <!-- Header -->
             <header class="chat-header">
                 <h1>Music bot</h1>
+                <div class="theme-toggle">
+                    <button id="toggle-theme">Switch to Dark Mode</button>
+                </div>
                 <div class="user-icon">
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -85,5 +88,25 @@
     </div>
 
     <script src="assets/js/main.js"></script>
+    <script>
+        (function(){
+            const toggleButton = document.getElementById('toggle-theme');
+            const body = document.body;
+            // Initialize theme based on local storage
+            const currentTheme = localStorage.getItem('theme') || 'light-mode';
+            body.classList.remove('light-mode','dark-mode');
+            body.classList.add(currentTheme);
+            toggleButton.textContent = currentTheme === 'dark-mode' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+
+            toggleButton.addEventListener('click', () => {
+                const isDark = body.classList.contains('dark-mode');
+                const next = isDark ? 'light-mode' : 'dark-mode';
+                body.classList.remove('light-mode','dark-mode');
+                body.classList.add(next);
+                toggleButton.textContent = next === 'dark-mode' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+                localStorage.setItem('theme', next);
+            });
+        })();
+    </script>
 </body>
 </html>

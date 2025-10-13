@@ -47,6 +47,45 @@
     --color-btn-primary-text: var(--color-slate-900);
   }
 }
+
+/* Theme classes that set semantic tokens used by the rest of the stylesheet */
+body.light-mode {
+  --color-background: var(--color-cream-50);
+  --color-surface: var(--color-cream-100);
+  --color-text: var(--color-slate-900);
+  --color-text-secondary: var(--color-slate-500);
+  --color-primary: var(--color-teal-500);
+  --color-primary-hover: var(--color-teal-600);
+  --color-btn-primary-text: var(--color-cream-50);
+  --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+  --input-background: var(--color-background);
+  --input-text-color: var(--color-text);
+}
+
+body.dark-mode {
+  --color-background: var(--color-charcoal-700, #121212);
+  --color-surface: var(--color-charcoal-800, #1e1e1e);
+  --color-text: rgba(245,245,245,1);
+  --color-text-secondary: rgba(167,169,169,0.85);
+  --color-primary: rgba(50,184,198,1);
+  --color-primary-hover: rgba(45,166,178,1);
+  --color-btn-primary-text: var(--color-slate-900);
+  --color-secondary: rgba(255,255,255,0.04);
+  --color-border: rgba(255,255,255,0.06);
+  --input-background: var(--color-surface);
+  --input-text-color: var(--color-text);
+}
+
+/* Apply the primary semantic variables to global elements */
+body { background-color: var(--color-background); color: var(--color-text); }
+
+input, textarea, select { background-color: var(--input-background); color: var(--input-text-color); }
+
+/* Theme toggle button (placed in header) */
+.theme-toggle { display:inline-block; }
+.theme-toggle button { padding:6px 10px;border-radius:8px;border:1px solid var(--color-border);background:transparent;color:var(--color-text);cursor:pointer }
+
 /* Base */
 /* ensure consistent sizing so padding doesn't cause clipping */
 *, *::before, *::after { box-sizing: border-box; }
