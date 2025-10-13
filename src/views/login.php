@@ -22,12 +22,12 @@
             
             <form method="post" action="" class="auth-form">
                 <div class="form-group">
-                    <label for="username">Username</label>
+                    <label for="username">Username or email</label>
                     <input 
                         type="text" 
                         id="username" 
                         name="username" 
-                        placeholder="Enter your username"
+                        placeholder="Enter your username or email"
                         value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username']) : ''; ?>"
                         required 
                         autofocus
