@@ -1,5 +1,12 @@
--- Database Setup SQL
--- Run this in phpMyAdmin to create the necessary tables
+-- ============================================
+-- IS-115 Chatbot Database Setup
+-- ============================================
+-- Instructions:
+-- 1. Open phpMyAdmin (http://localhost/phpmyadmin)
+-- 2. Click on "SQL" tab
+-- 3. Copy and paste this entire file
+-- 4. Click "Go" to execute
+-- ============================================
 
 -- Create database (if not exists)
 CREATE DATABASE IF NOT EXISTS chatbot_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

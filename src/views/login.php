@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Music bot</title>
-    <link rel="stylesheet" href="assets/css/stylesheet.css">
+    <link rel="stylesheet" href="assets/css/stylesheet.slim.css">
 </head>
 <body class="auth-page">
     <div class="auth-container">
         <div class="auth-box">
-            <h1>🤖 Music bot</h1>
+            <h1>Music bot</h1>
             <h2>Login</h2>
             
             <?php if (!empty($errors)): ?>
@@ -22,12 +22,12 @@
             
             <form method="post" action="" class="auth-form">
                 <div class="form-group">
-                    <label for="username">Username</label>
+                    <label for="username">Username or email</label>
                     <input 
                         type="text" 
                         id="username" 
                         name="username" 
-                        placeholder="Enter your username"
+                        placeholder="Enter your username or email"
                         value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username']) : ''; ?>"
                         required 
                         autofocus
@@ -53,5 +53,6 @@
             </p>
         </div>
     </div>
+    <script src="assets/js/theme.js"></script>
 </body>
 </html>
