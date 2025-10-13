@@ -1,3 +1,4 @@
+<!-- Active: 1758380779550@@127.0.0.1@3306@chatbot_db -->
 <?php
 
 require_once __DIR__ . '/../../config/database.php';
@@ -48,16 +49,21 @@ class AuthController
     
     /**
      * Login user
-     * @param string $username
+     * @param string $identifier Username or email
      * @param string $password
      * @return bool
      */
-    public function login($username, $password)
+    public function login($identifier, $password)
     {
         $this->errors = [];
         
-        // Find user
-        $user = $this->userModel->findByUsername($username);
+        // Find user by username or email
+        $user = $this->userModel->findByUsername($identifier);
+        
+        // If not found by username, try email
+        if (!$user) {
+            $user = $this->userModel->findByEmail($identifier);
+        }
         
         if (!$user) {
             $this->errors[] = "Invalid username or password.";
