@@ -995,8 +995,8 @@ body {
     box-shadow: var(--focus-ring);
 }
 
-.input-container input {
-    flex: 1;
+button {
+    padding: 10px 20px;
     border: none;
     outline: none;
     background: transparent;

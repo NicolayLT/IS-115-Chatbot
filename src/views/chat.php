@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Music bot</title>
     <link rel="stylesheet" href="assets/css/stylesheet.slim.css">
@@ -13,13 +13,26 @@
             <div class="sidebar-header">
                 <h2>Chats</h2>
             </div>
+            
+            <div style="padding: 0 var(--space-8);">
+                <form method="POST">
+                    <button type="submit" name="new_session" class="new-chat-btn">+ New Chat</button>
+                </form>
+            </div>
+            
             <nav class="chat-list">
-                <a href="#" class="chat-item active">Chat 1</a>
+                <?php foreach ($userSessions as $session): ?>
+                    <a href="?page=chat&load_session=<?= $session['id'] ?>" 
+                       class="chat-item <?= (isset($_SESSION['current_session_id']) && $_SESSION['current_session_id'] == $session['id']) ? 'active' : '' ?>">
+                        <?= htmlspecialchars($session['title']) ?>
+                    </a>
+                <?php endforeach; ?>
             </nav>
+            
             <div class="sidebar-footer">
                 <div class="user-info">
-                    <p class="username"><?php echo htmlspecialchars($_SESSION['username']); ?></p>
-                    <a href="?logout=1" class="logout-link">Logout</a>
+                    <p class="username"><?= htmlspecialchars($_SESSION['username'] ?? 'User') ?></p>
+                    <a href="?logout" class="logout-link">Logout</a>
                 </div>
             </div>
         </aside>
@@ -41,46 +54,44 @@
             </header>
 
             <!-- Messages -->
-            <div id="chatbox" class="messages">
-                <?php if (empty($_SESSION['chat'])): ?>
+            <div class="messages">
+                <?php 
+                $chatHistory = $chatController->getChatHistory();
+                if (empty($chatHistory)): 
+                ?>
                     <div class="empty-state">
-                        <p>Start a conversation...</p>
+                        <h3>No messages yet</h3>
+                        <p>Start a conversation by typing a message below</p>
                     </div>
                 <?php else: ?>
-                    <?php foreach ($_SESSION['chat'] as $msg): ?>
-                        <?php if ($msg['role'] === 'user'): ?>
-                            <div class="message-group user-message">
-                                <div class="message-label">You</div>
-                                <div class="message-bubble">
-                                    <?php echo nl2br(htmlspecialchars($msg['text'])); ?>
-                                </div>
+                    <?php foreach ($chatHistory as $msg): ?>
+                        <div class="message-group <?= $msg['role'] === 'user' ? 'user-message' : 'ai-message' ?>">
+                            <div class="message-label"><?= $msg['role'] === 'user' ? 'You' : 'AI' ?></div>
+                            <div class="message-bubble">
+                                <?= nl2br(htmlspecialchars($msg['message'])) ?>
                             </div>
-                        <?php else: ?>
-                            <div class="message-group ai-message">
-                                <div class="message-label">Ai</div>
-                                <div class="message-bubble">
-                                    <?php echo nl2br(htmlspecialchars($msg['text'])); ?>
-                                </div>
-                            </div>
-                        <?php endif; ?>
+                        </div>
                     <?php endforeach; ?>
                 <?php endif; ?>
             </div>
 
             <!-- Input Area -->
             <div class="input-area">
-                <form method="post" class="chat-form" id="chatForm">
+                <form method="POST">
                     <div class="input-container">
-                        <input 
-                            type="text" 
-                            name="user" 
-                            id="messageInput"
+                        <textarea 
+                            name="message" 
                             placeholder="Ask anything..." 
-                            required 
-                            autocomplete="off"
-                        />
-                        <button type="button" class="clear-btn" name="clear" value="1" onclick="if(confirm('Clear chat?')) this.form.submit();">x</button>
-                        <button type="submit" class="send-btn" style="display:none;">Send</button>
+                            required
+                            rows="1"
+                        ></textarea>
+                        <div class="button-group">
+                            <button type="submit" name="clear" class="clear-btn" 
+                                    onclick="return confirm('Clear current chat?')">
+                                Clear
+                            </button>
+                            <button type="submit" class="send-btn">Send</button>
+                        </div>
                     </div>
                 </form>
             </div>
