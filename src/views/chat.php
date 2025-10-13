@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Music bot</title>
-    <link rel="stylesheet" href="assets/css/stylesheet.css">
+    <link rel="stylesheet" href="assets/css/stylesheet.slim.css">
 </head>
 <body>
     <div class="container">
@@ -16,6 +16,12 @@
             <nav class="chat-list">
                 <a href="#" class="chat-item active">Chat 1</a>
             </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <p class="username"><?php echo htmlspecialchars($_SESSION['username']); ?></p>
+                    <a href="?logout=1" class="logout-link">Logout</a>
+                </div>
+            </div>
         </aside>
 
         <!-- Main Chat Area -->
