@@ -2,24 +2,82 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <title>AI Chatbot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music bot</title>
+    <link rel="stylesheet" href="assets/css/stylesheet.css">
 </head>
 <body>
-    <h1>AI Chatbot</h1>
-
-    <div id="chatbox" style="border:1px solid #ccc; padding:10px; max-width:600px; margin-bottom:1em;">
-        <?php foreach ($_SESSION['chat'] as $msg): ?>
-            <div class="<?php echo htmlspecialchars($msg['role']); ?>" style="margin-bottom:0.5em;">
-                <strong><?php echo ucfirst(htmlspecialchars($msg['role'])); ?>:</strong>
-                <?php echo nl2br(htmlspecialchars($msg['text'])); ?>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Chats</h2>
             </div>
-        <?php endforeach; ?>
+            <nav class="chat-list">
+                <a href="#" class="chat-item active">Chat 1</a>
+            </nav>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="chat-area">
+            <!-- Header -->
+            <header class="chat-header">
+                <h1>Music bot</h1>
+                <div class="user-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </div>
+            </header>
+
+            <!-- Messages -->
+            <div id="chatbox" class="messages">
+                <?php if (empty($_SESSION['chat'])): ?>
+                    <div class="empty-state">
+                        <p>Start a conversation...</p>
+                    </div>
+                <?php else: ?>
+                    <?php foreach ($_SESSION['chat'] as $msg): ?>
+                        <?php if ($msg['role'] === 'user'): ?>
+                            <div class="message-group user-message">
+                                <div class="message-label">You</div>
+                                <div class="message-bubble">
+                                    <?php echo nl2br(htmlspecialchars($msg['text'])); ?>
+                                </div>
+                            </div>
+                        <?php else: ?>
+                            <div class="message-group ai-message">
+                                <div class="message-label">Ai</div>
+                                <div class="message-bubble">
+                                    <?php echo nl2br(htmlspecialchars($msg['text'])); ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <form method="post" class="chat-form" id="chatForm">
+                    <div class="input-container">
+                        <input 
+                            type="text" 
+                            name="user" 
+                            id="messageInput"
+                            placeholder="Ask anything..." 
+                            required 
+                            autocomplete="off"
+                        />
+                        <button type="button" class="clear-btn" name="clear" value="1" onclick="if(confirm('Clear chat?')) this.form.submit();">x</button>
+                        <button type="submit" class="send-btn" style="display:none;">Send</button>
+                    </div>
+                </form>
+            </div>
+        </main>
     </div>
 
-    <form method="post" style="max-width: 600px;">
-        <input type="text" name="user" placeholder="Type your message..." required autocomplete="off" style="width:80%;" autofocus />
-        <button type="submit">Send</button>
-        <button type="submit" name="clear" value="1" style="margin-left:10px; background:#f44336; color:#fff;">Clear Chat</button>
-    </form>
+    <script src="assets/js/main.js"></script>
 </body>
 </html>
