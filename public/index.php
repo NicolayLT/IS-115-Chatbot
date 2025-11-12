@@ -22,8 +22,9 @@ if (isset($_GET['logout'])) {
 $page = isset($_GET['page']) ? $_GET['page'] : 'login';
 
 // Handles registration
-if ($page === 'registration' && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
+if ($page === 'register' && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
     if ($authController->register($_POST)) {
+        header('Location: index.php?page=login');
         exit;
     } else {
         $errors = $authController->getErrors();
@@ -41,7 +42,7 @@ if ($page === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['
 
 // Check if user is logged in
 if (!$authController->isLoggedIn()) {
-    if ($page !== 'register') {
+    if ($page === 'register') {
         require_once __DIR__ . '/../src/views/register.php';
     } else {
         require_once __DIR__ . '/../src/views/login.php';

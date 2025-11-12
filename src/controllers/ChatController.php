@@ -10,6 +10,10 @@
         $this->pdo = getDB();
     }
 
+     public function getChatHistory() {
+        return $_SESSION['chat'] ?? [];
+    }
+    
     public function addMessage($role, $message) {
         if (!isset($_SESSION['chat'])) {
             $_SESSION['chat'] = [];
