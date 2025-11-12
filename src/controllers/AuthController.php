@@ -1,1 +1,149 @@
 <!-- AuthController.php -->
+ <?php
+
+ require_once __dir__ . '/../src/models/User.php';
+ require_once __dir__ . '/../config/dbConnection.php';
+
+ class AuthController {
+
+    private $userModel;
+    private $errors = [];
+
+    public function __construct() {
+        $this->userModel = new User();
+    }
+
+    public function register($data) {
+        $this->errors = [];
+
+        // Validate the input data
+        if (!$this->validateRegistrationData($data)) {
+            return false;
+        }
+
+        // Create the user 
+        $userId = $this->userModel->create(
+            $data['username'],
+            $data['email'],
+            $data['password']
+        );
+
+        if ($userId === false) {
+            $this->errors[] = 'Username or email already exists.';
+            return false;
+        }
+
+        $user = $this->userModel->findById($userId);
+        $this->createSession($user);
+
+        return true;
+    }
+
+    public function login($identifier, $password) {
+        $this->errors = [];
+
+        $user = $this->userModel->findByUsername($identifier);
+
+        if (!$user) {
+            $user = $this->userModel->findByEmail($identifier);
+        }
+
+        if (!$user) {
+            $this->errors[] = 'Invalid username/email or password.';
+            return false;
+        }
+
+        if (!$this->userModel->verifyPassword($password, $user['password'])) {
+            $this->errors[] = 'Invalid username/email or password.';
+            return false;
+        }
+
+        $this->createSession($user);
+
+        return true;
+    }
+
+    public function logout() {
+        $_SESSION = [];
+
+        if (isset($_COOKIE[session_name()])) {
+            setcookie(session_name(), '', time() - 3600, '/');
+        }
+
+        session_destroy();
+    }
+
+    public function isLoggedIn() {
+        return isset($_SESSION['user_id']) && !empty($_SESSION['username']);
+    }
+
+    public function getCurrentUser() {
+        
+        if (!$this->isLoggedIn()) {
+            return null;
+        }
+        
+        return $this->userModel->findById($_SESSION['user_id']);
+    }
+
+    private function createSession($user) {
+        $_SESSION['user_id'] = $user['id'];
+        $_SESSION['username'] = $user['username'];
+        $_SESSION['email'] = $user['email'];
+        $_SESSION['logged_in'] = true;
+
+        if (!isset($_SESSION['chat'])) {
+            $_SESSION['chat'] = [];
+        }
+    }
+
+    private function validateRegistrationData($data) {
+        // Validates username
+        if (empty($data['username'])) {
+            $this->errors[] = 'Username is required.';
+        } elseif (strlen($data['username']) < 3) {
+            $this->errors[] = 'Username must be at least 3 character.';
+        } elseif (strlen($data['username']) > 50) {
+            $this->errors[] = 'Username must be at most 50 character.';
+        } elseif (!preg_match('/^[a-zA-Z0-9_]+$/', $data['username'])) {
+            $this->errors[] = 'Username can only contain letters, numbers, and underscores.';
+        } elseif ($this->userModel->usernameExists($data['username'])) {
+            $this->errors[] = 'Username already exists.';
+        }
+
+        // Validate email
+        if (empty($data['email'])) {
+            $this->errors[] = 'Email is required.';
+        } elseif (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
+            $this->errors[] = 'Invalid email format.';
+        } elseif ($this->userModel->emailExists($data['email'])) {
+            $this->errors[] = 'Email already exists.';
+        }
+
+        // Validate password
+        if (empty($data['password'])) {
+            $this->errors[] = 'Password is required.';
+        } elseif (strlen($data['password']) < 6) {
+            $this->errors[] = 'Password must be at least 6 characters.';
+        } elseif (!preg_match('/[A-Z]/', $data['password'])) {
+            $this->errors[] = 'Password must contain at least one uppercase letter.';
+        } elseif (!preg_match('/[!@#$%^&*(),.?":{}|<>]/', $data['password'])) {
+            $this->errors[] = 'Password must contain at least one special character.';
+        }
+
+        // Confirm password
+        if (empty($data['confirm_password'])) {
+            $this->errors[] = 'Please confirm your password.';
+        } elseif ($data['password'] !== $data['confirm_password']) {
+            $this->errors[] = 'Passwords do not match.';
+        }
+
+        return empty($this->errors);
+
+    }
+
+    public function getErrors() {
+        return $this->errors;
+    }
+
+ }
