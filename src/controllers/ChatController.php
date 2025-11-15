@@ -11,7 +11,13 @@
     }
 
      public function getChatHistory() {
-        return $_SESSION['chat'] ?? [];
+        if (isset($_SESSION['current_session_id']) && $_SESSION['current_session_id']) {
+        $messages = $this->loadSessionMessages($_SESSION['current_session_id']);
+        $_SESSION['chat'] = $messages;
+        return $messages;
+    }
+    
+    return $_SESSION['chat'] ?? [];
     }
     
     public function addMessage($role, $message) {
