@@ -49,7 +49,7 @@
                 </div>
                 <div class="user-info">
                     <span class="username"><?php echo htmlspecialchars($_SESSION['username'] ?? 'User'); ?></span>
-                    <a href="logout.php" class="logout-link">Logout</a>
+                    <a href="index.php?logout=true" class="logout-link">Logout</a>
                 </div>
             </div>
         </aside>
