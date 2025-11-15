@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 session_start();
 
@@ -56,9 +56,10 @@ if (!isset($_SESSION['chat'])) {
     $_SESSION['chat'] = [];
 }
 
-if (isset($_GET['load_session'])) {
-    $chatController->switchToSession($_GET['load_session']);
-    header('Location: index.php?page=chat');
+// Handle session switching
+if (isset($_GET['session_id'])) {
+    $chatController->switchToSession($_GET['session_id']);
+    header('Location: index.php');
     exit;
 }
 
@@ -67,14 +68,11 @@ if (isset($_POST['new_session'])) {
     $newSessionId = $chatController->createNewSession();
     $_SESSION['chat'] = [];
     $_SESSION['current_session_id'] = $newSessionId;
-    header('Location: index.php?page=chat');
+    header('Location: index.php');
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    // Clear chat handling can come here
-
     // Handle user message
     if (isset($_POST['message'])) {
         $userMessage = trim($_POST['message']);
@@ -86,18 +84,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $chatController->addMessage('user', $userMessage);
-            $aiResponse = "AI placeholder response: " . $userMessage; // Replace with actual AI response logic
+            $aiResponse = "AI placeholder response: " . $userMessage;
             $chatController->addMessage('assistant', $aiResponse);
-
+            $chatController->saveCurrentChat($_SESSION['current_session_id']);
+            
+            header('Location: index.php');
+            exit;
         }
     }
+}
+
+// Get current session ID
+$currentSessionId = $_SESSION['current_session_id'] ?? null;
+
+// Create initial session if none exists
+if (!$currentSessionId && $authController->isLoggedIn()) {
+    $currentSessionId = $chatController->createNewSession();
+    $_SESSION['current_session_id'] = $currentSessionId;
 }
 
 // Get user's sessions for sidebar
 $sessions = $chatController->getUserSessions();
 
 // Get current session messages
-$currentSessionId = $_SESSION['current_session_id'] ?? null;
 $messages = $chatController->getChatHistory();
 
 // Get session info
