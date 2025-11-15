@@ -16,7 +16,7 @@ class User {
  * @param string $password (plain text - will be hashed)
  * @return int|false User ID on success, false on failure
  */
-    public function createUser($username, $email, $password)
+    public function create($username, $email, $password)
     {
         try {
 
@@ -24,20 +24,41 @@ class User {
 
             $stmt = $this->db->prepare("INSERT INTO users (username, email, password) VALUES (:username, :email, :password)");
 
-            return $stmt->execute([
+            $result = $stmt->execute([
                 ':username' => $username,
                 ':email' => $email,
                 ':password' => $hashedPassword
             ]);
 
-            return $this->db->lastInsertId();
+            if ($result) {
+                return $this->db->lastInsertId();
+            }
+            
+            return false;
 
         } catch (PDOException $e) {
+            // Log the error for debugging
+            error_log("User creation failed: " . $e->getMessage());
+            
             if ($e->getCode() == 23000) {
                 return false; // Duplicate entry
             }
+            
+            // Re-throw other exceptions
             throw $e;
         }
+    }
+    
+    /**
+     * Find user by ID
+     * @param int $id
+     * @return array|false
+     */
+    public function findById($id)
+    {
+        $stmt = $this->db->prepare("SELECT * FROM users WHERE id = :id");
+        $stmt->execute([':id' => $id]);
+        return $stmt->fetch();
     }
 
     /**

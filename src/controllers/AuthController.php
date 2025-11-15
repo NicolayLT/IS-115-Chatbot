@@ -1,8 +1,8 @@
 <!-- AuthController.php -->
  <?php
 
- require_once __dir__ . '/../src/models/User.php';
- require_once __dir__ . '/../config/dbConnection.php';
+ require_once __dir__ . '/../models/User.php';
+ require_once __dir__ . '/../../config/dbConnection.php';
 
  class AuthController {
 

@@ -72,9 +72,6 @@
                             <div class="message-content">
                                 <?php echo nl2br(htmlspecialchars($msg['message'])); ?>
                             </div>
-                            <div class="message-time">
-                                <?php echo date('H:i', strtotime($msg['created_at'])); ?>
-                            </div>
                         </div>
                     <?php endforeach; ?>
                 <?php else: ?>
