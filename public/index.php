@@ -34,6 +34,7 @@ if ($page === 'register' && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POS
 // Handles login
 if ($page === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     if ($authController->login($_POST['username'], $_POST['password'])) {
+        header('location: index.php?page=chat');
         exit;
     } else {
         $errors = $authController->getErrors();
