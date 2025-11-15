@@ -15,7 +15,7 @@
 
             <?php if (!empty($errors)): ?>
                 <div class="error-messages">
-                    <?php foreach ($erros as $error): ?>
+                    <?php foreach ($errors as $error): ?>
                         <p class="error"><?php echo htmlspecialchars($error); ?></p>
                     <?php endforeach; ?>
                 </div>

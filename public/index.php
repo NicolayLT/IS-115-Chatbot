@@ -73,6 +73,34 @@ if (isset($_POST['new_session'])) {
     exit;
 }
 
+// Handle delete session
+if (isset($_POST['delete_session'])) {
+    $sessionIdToDelete = $_POST['delete_session'];
+    $chatController->deleteSession($sessionIdToDelete);
+    
+    // If we deleted the current session, clear it and create a new one
+    if (isset($_SESSION['current_session_id']) && $_SESSION['current_session_id'] == $sessionIdToDelete) {
+        $_SESSION['chat'] = [];
+        $_SESSION['current_session_id'] = $chatController->createNewSession();
+    }
+    
+    header('Location: index.php');
+    exit;
+}
+
+// Handle update title
+if (isset($_POST['update_title']) && isset($_POST['update_title_session_id'])) {
+    $sessionId = $_POST['update_title_session_id'];
+    $newTitle = trim($_POST['update_title']);
+    
+    if (!empty($newTitle)) {
+        $chatController->updateSessionTitle($sessionId, $newTitle);
+    }
+    
+    header('Location: index.php');
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Handle user message
     if (isset($_POST['message'])) {

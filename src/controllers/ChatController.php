@@ -126,4 +126,48 @@
             $this->addMessage($msg['role'], $msg['message']);
         }
     }
+    
+    /**
+     * Delete a chat session and all its messages
+     */
+    public function deleteSession($sessionId) {
+        if (!isset($_SESSION['user_id'])) {
+            return false;
+        }
+        
+        // Verify the session belongs to the current user
+        $stmt = $this->pdo->prepare("SELECT user_id FROM chat_sessions WHERE id = ?");
+        $stmt->execute([$sessionId]);
+        $session = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if (!$session || $session['user_id'] != $_SESSION['user_id']) {
+            return false;
+        }
+        
+        // Delete the session (messages will be deleted by CASCADE)
+        $stmt = $this->pdo->prepare("DELETE FROM chat_sessions WHERE id = ?");
+        return $stmt->execute([$sessionId]);
+    }
+    
+    /**
+     * Update a chat session title
+     */
+    public function updateSessionTitle($sessionId, $newTitle) {
+        if (!isset($_SESSION['user_id'])) {
+            return false;
+        }
+        
+        // Verify the session belongs to the current user
+        $stmt = $this->pdo->prepare("SELECT user_id FROM chat_sessions WHERE id = ?");
+        $stmt->execute([$sessionId]);
+        $session = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if (!$session || $session['user_id'] != $_SESSION['user_id']) {
+            return false;
+        }
+        
+        // Update the title
+        $stmt = $this->pdo->prepare("UPDATE chat_sessions SET title = ? WHERE id = ?");
+        return $stmt->execute([$newTitle, $sessionId]);
+    }
 }
