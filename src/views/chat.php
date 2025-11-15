@@ -28,10 +28,25 @@
             <div class="chat-list">
                 <?php if (!empty($sessions)): ?>
                     <?php foreach ($sessions as $session): ?>
-                        <div class="chat-item <?php echo ($session['id'] == $currentSessionId) ? 'active' : ''; ?>">
-                            <a href="?session_id=<?php echo $session['id']; ?>">
+                        <div class="chat-item <?php echo ($session['id'] == $currentSessionId) ? 'active' : ''; ?>" 
+                             onclick="<?php echo ($session['id'] != $currentSessionId) ? "window.location.href='?session_id={$session['id']}'" : ''; ?>">
+                            <span class="chat-title" 
+                                  data-session-id="<?php echo $session['id']; ?>" 
+                                  <?php if ($session['id'] == $currentSessionId): ?>
+                                  ondblclick="editTitle(this); event.stopPropagation();" 
+                                  title="Double-click to edit"
+                                  <?php endif; ?>>
                                 <?php echo htmlspecialchars($session['title']); ?>
-                            </a>
+                            </span>
+                            <form method="POST" style="display:inline;" onclick="event.stopPropagation();">
+                                <button type="submit" name="delete_session" value="<?php echo $session['id']; ?>" class="delete-chat-btn" onclick="return confirm('Delete this chat?')" title="Delete chat">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" 
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash2-icon lucide-trash-2">
+                                        <path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/>
+                                        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                    </svg>
+                                </button>
+                            </form>
                         </div>
                     <?php endforeach; ?>
                 <?php else: ?>
@@ -92,10 +107,6 @@
                             rows="1"
                         ></textarea>
                         <div class="button-group">
-                            <button type="submit" name="clear" class="clear-btn" 
-                                    onclick="return confirm('Clear current chat?')">
-                                Clear
-                            </button>
                             <button type="submit" class="send-btn">Send</button>
                         </div>
                     </div>
@@ -104,6 +115,6 @@
         </main>
     </div>
 
-    <script src="../../public/assets/js/main.js"></script>
+    <script src="assets/js/main.js"></script>
 </body>
 </html>
