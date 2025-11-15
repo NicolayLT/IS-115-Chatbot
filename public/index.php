@@ -4,7 +4,7 @@ session_start();
 
 require_once __DIR__ . '/../src/controllers/AuthController.php';
 require_once __DIR__ . '/../src/controllers/ChatController.php';
-
+require_once __DIR__ . '/../src/controllers/AIController.php';
 
 // Initialize AuthController and error array
 $authController = new AuthController();
@@ -34,7 +34,6 @@ if ($page === 'register' && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POS
 // Handles login
 if ($page === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     if ($authController->login($_POST['username'], $_POST['password'])) {
-        header('Location: index.php?page=chat');
         exit;
     } else {
         $errors = $authController->getErrors();
@@ -52,6 +51,7 @@ if (!$authController->isLoggedIn()) {
 }
 
 $chatController = new ChatController();
+$aiController = new AIController();
 
 if (!isset($_SESSION['chat'])) {
     $_SESSION['chat'] = [];
@@ -85,8 +85,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $chatController->addMessage('user', $userMessage);
-            $aiResponse = "AI placeholder response: " . $userMessage;
+            
+            $aiResponse = $aiController->getResponse($userMessage, $_SESSION['chat']);
             $chatController->addMessage('assistant', $aiResponse);
+            
             $chatController->saveCurrentChat($_SESSION['current_session_id']);
             
             header('Location: index.php');

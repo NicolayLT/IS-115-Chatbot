@@ -83,13 +83,14 @@
 
             <!-- Input Area -->
             <div class="input-area">
-                <form method="POST">
+                <form method="POST" onsubmit="return true;">
                     <div class="input-container">
                         <textarea 
                             name="message" 
                             placeholder="Ask anything..." 
                             required
                             rows="1"
+                            onkeydown="if(event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); this.form.submit(); }"
                         ></textarea>
                         <div class="button-group">
                             <button type="submit" name="clear" class="clear-btn" 
