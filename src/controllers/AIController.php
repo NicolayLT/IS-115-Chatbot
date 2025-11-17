@@ -4,6 +4,7 @@
 class AIController {
     private $apiKey;
     private $apiEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+    private $systemPrompt;
     
     public function __construct() {
         if (!isset($_ENV['GEMINI_API_KEY'])) {
@@ -13,6 +14,7 @@ class AIController {
             }
         }
         $this->apiKey = $_ENV['GEMINI_API_KEY'] ?? null;
+        $this->systemPrompt = trim(file_get_contents(__DIR__ . '/../../config/system_prompt.txt'));
         
         if (!$this->apiKey) {
             error_log("GEMINI_API_KEY not set in environment variables.");
@@ -43,6 +45,13 @@ class AIController {
                 'maxOutputTokens' => 1024
             ]
         ];
+        
+        // Add system instruction if available
+        if ($this->systemPrompt) {
+            $data['systemInstruction'] = [
+                'parts' => [['text' => $this->systemPrompt]]
+            ];
+        }
         
         return $this->callAPI($data);
     }
