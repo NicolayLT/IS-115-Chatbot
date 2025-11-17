@@ -72,4 +72,31 @@ function editTitle(element) {
                 input.replaceWith(span);
             }
         });
+}
+
+// Auto-scroll chatbox to bottom on new messages
+function scrollToBottom(element) {
+    if (element) {
+        element.scrollTop = element.scrollHeight;
     }
+}
+
+// Initialize auto-scroll when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+    const messagesContainer = document.querySelector('.messages-container');
+    
+    if (messagesContainer) {
+        // Scroll to bottom on page load
+        scrollToBottom(messagesContainer);
+        
+        // Auto-scroll on new messages
+        const observer = new MutationObserver(function(mutations) {
+            scrollToBottom(messagesContainer);
+        });
+        
+        observer.observe(messagesContainer, {
+            childList: true,
+            subtree: true
+        });
+    }
+});

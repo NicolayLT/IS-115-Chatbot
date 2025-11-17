@@ -9,6 +9,7 @@
 </head>
 
 <body>
+<?php require_once __DIR__ . '/../../config/responseFormat.php'; ?>
     <div class="container">
         <!-- Sidebar -->
         <aside class="sidebar">
@@ -85,7 +86,13 @@
                     <?php foreach ($messages as $msg): ?>
                         <div class="message <?php echo $msg['role']; ?>">
                             <div class="message-content">
-                                <?php echo nl2br(htmlspecialchars($msg['message'])); ?>
+                                <?php 
+                                    if ($msg['role'] === 'assistant') {
+                                        echo formatAIMessage($msg['message']);
+                                    } else {
+                                        echo nl2br(htmlspecialchars($msg['message']));
+                                    }
+                                ?>
                             </div>
                         </div>
                     <?php endforeach; ?>

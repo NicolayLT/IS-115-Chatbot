@@ -137,8 +137,17 @@ body{margin:0;height:100vh}
 .message{display:flex;flex-direction:column;gap:var(--space-4);max-width:70%}
 .message.user{align-self:flex-end}
 .message.assistant{align-self:flex-start}
-.message-content{padding:var(--space-12) var(--space-16);border-radius:var(--radius-lg);line-height:1.5;word-wrap:break-word;background:var(--color-secondary);border:1px solid var(--color-border)}
+.message-content{padding:var(--space-12) var(--space-16);border-radius:var(--radius-lg);line-height:1.4;word-wrap:break-word;background:var(--color-secondary);border:1px solid var(--color-border)}
 .message.assistant .message-content{border-top:2px solid var(--color-primary)}
+.message-content h2,.message-content h3,.message-content h4{margin:2px 0;font-weight:600}
+.message-content h2:first-child,.message-content h3:first-child,.message-content h4:first-child{margin-top:0}
+.message-content ul{margin:2px 0;padding-left:var(--space-20)}
+.message-content li{margin: -7px;}
+.message-content p{margin:2px 0}
+.message-content strong{font-weight:700}
+.message-content em{font-style:italic}
+.message-content code{background:rgba(0,0,0,0.1);padding:2px 6px;border-radius:4px;font-family:monospace;font-size:0.9em}
+.message-content br:first-child{display:none}
 .message-time{font-size:11px;color:var(--color-text-secondary);padding:0 var(--space-4)}
 
 /* Input - FIXED: Stays at bottom */
