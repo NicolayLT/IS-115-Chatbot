@@ -1,8 +1,6 @@
 <?php
 // filepath: c:\Users\willi\Documents\Repos\IS-115-Chatbot\src\controllers\AIController.php
 
-require_once __DIR__ . '/../../vendor/autoload.php';
-
 class AIController {
     private $apiKey;
     private $apiEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
@@ -10,8 +8,8 @@ class AIController {
     public function __construct() {
         if (!isset($_ENV['GEMINI_API_KEY'])) {
             if (file_exists(__DIR__ . '/../../.env')) {
-                $dotenv = \Dotenv\Dotenv::createImmutable(__DIR__ . '/../../');
-                $dotenv->load();
+                require_once __DIR__ . '/../../config/envLoader.php';
+                loadEnv(__DIR__ . '/../../.env');
             }
         }
         $this->apiKey = $_ENV['GEMINI_API_KEY'] ?? null;
