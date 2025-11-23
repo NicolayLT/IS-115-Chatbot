@@ -74,6 +74,78 @@ function editTitle(element) {
         });
 }
 
+// User Settings Modal
+function openUserSettings() {
+    const modal = document.getElementById('userSettingsModal');
+    if (modal) {
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeUserSettings() {
+    const modal = document.getElementById('userSettingsModal');
+    if (modal) {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+}
+
+function switchModalPage(pageName) {
+    // Hide all pages
+    document.querySelectorAll('.modal-page').forEach(page => {
+        page.classList.remove('active');
+    });
+    
+    // Remove active from all nav items
+    document.querySelectorAll('.modal-nav-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    
+    // Show selected page
+    const selectedPage = document.getElementById('modal-page-' + pageName);
+    if (selectedPage) {
+        selectedPage.classList.add('active');
+    }
+    
+    // Add active to clicked nav item
+    Event.currentTarget.classList.add('active');
+}
+
+function scrollToSection(sectionName) {
+    // Remove active from all nav items
+    document.querySelectorAll('.modal-nav-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    
+    // Add active to clicked nav item
+    event.currentTarget.classList.add('active');
+    
+    // Scroll to section
+    const section = document.getElementById('section-' + sectionName);
+    if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    
+    // Prevent default anchor behavior
+    event.preventDefault();
+}
+
+// Close modal when clicking outside
+window.addEventListener('click', function(event) {
+    const modal = document.getElementById('userSettingsModal');
+    if (event.target === modal) {
+        closeUserSettings();
+    }
+});
+
+// Close modal on Escape key
+window.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeUserSettings();
+    }
+});
+
 // Auto-scroll chatbox to bottom on new messages
 function scrollToBottom(element) {
     if (element) {

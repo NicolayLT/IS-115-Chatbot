@@ -56,7 +56,7 @@
             </div>
 
             <!-- User Profile (at bottom of sidebar) -->
-            <div class="user-profile">
+            <div class="user-profile" onclick="openUserSettings()" style="cursor: pointer;">
                 <div class="user-icon">
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -65,10 +65,94 @@
                 </div>
                 <div class="user-info">
                     <span class="username"><?php echo htmlspecialchars($_SESSION['username'] ?? 'User'); ?></span>
-                    <a href="index.php?logout=true" class="logout-link">Logout</a>
+                    <a href="index.php?logout=true" class="logout-link" onclick="event.stopPropagation();">Logout</a>
                 </div>
             </div>
         </aside>
+
+        <!-- User Settings Modal -->
+        <div id="userSettingsModal" class="modal">
+            <div class="modal-content">
+                <!-- Left Sidebar Navigation -->
+                <div class="modal-sidebar">
+                    <a href="#section-profile" class="modal-nav-item active" onclick="scrollToSection('profile')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        Profile
+                    </a>
+                    <a href="#section-account" class="modal-nav-item" onclick="scrollToSection('account')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M12 1v6m0 6v6m6-12-6 6m-6 0 6 6m6-6-6-6m-6 0 6 6"></path>
+                        </svg>
+                        Account
+                    </a>
+                    <a href="#section-preferences" class="modal-nav-item" onclick="scrollToSection('preferences')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        Preferences
+                    </a>
+                </div>
+
+                <!-- Main Content Area -->
+                <div class="modal-main">
+                    <div class="modal-header">
+                        <h2>User Settings</h2>
+                        <button class="modal-close" onclick="closeUserSettings()">&times;</button>
+                    </div>
+                    
+                    <div class="modal-body">
+                        <!-- Profile Section -->
+                        <div id="section-profile">
+                            <h3>Profile Information</h3>
+                            <p><strong>Username:</strong> <?php echo htmlspecialchars($_SESSION['username'] ?? 'User'); ?></p>
+                            <p><strong>Email:</strong> <?php echo htmlspecialchars($_SESSION['email'] ?? 'No email found'); ?></p>
+                        </div>
+
+                        <!-- Account Section -->
+                        <div id="section-account">
+                            <h3>Account Settings</h3>
+                            <div class="form-group">
+                                <label>Username</label>
+                                <input type="text" placeholder="Username">
+                            </div>
+                            <div class="form-group form-group-spaced">
+                                <label>Change password</label>
+                                <button class="btn change-password-btn" type="button">Change Password</button>
+                            </div>
+                        </div>
+
+                        <!-- Preferences Section -->
+                        <div id="section-preferences">
+                            <h3>Preferences</h3>
+                            <div class="form-group">
+                                <label>Language</label>
+                                <select class="modal-select">
+                                    <option>English</option>
+                                    <option>Norwegian</option>
+                                </select>
+                            </div>
+                            <div class="form-group form-group-spaced">
+                                <label>Theme</label>
+                                <select class="modal-select">
+                                    <option>Light</option>
+                                    <option>Dark</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button class="btn btn-primary">Save Changes</button>
+                        <button class="btn" onclick="closeUserSettings()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- Main Chat Area -->
         <main class="chat-area">
