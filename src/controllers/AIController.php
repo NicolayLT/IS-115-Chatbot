@@ -3,8 +3,9 @@
 
 class AIController {
     private $apiKey;
-    private $apiEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
+    private $apiEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
     private $systemPrompt;
+    private $musicController;
     
     public function __construct() {
         if (!isset($_ENV['GEMINI_API_KEY'])) {
@@ -15,6 +16,10 @@ class AIController {
         }
         $this->apiKey = $_ENV['GEMINI_API_KEY'] ?? null;
         $this->systemPrompt = trim(file_get_contents(__DIR__ . '/../../config/system_prompt.txt'));
+        
+        // Initialize MusicController
+        require_once __DIR__ . '/MusicController.php';
+        $this->musicController = new MusicController();
         
         if (!$this->apiKey) {
             error_log("GEMINI_API_KEY not set in environment variables.");
@@ -30,10 +35,19 @@ class AIController {
             return "Please wait a moment before sending another message. (Rate limit)";
         }
         
+        // Detect and fetch music data if relevant
+        $musicContext = $this->detectAndFetchMusicData($userMessage);
+        
+        // Enhance message with music context if available
+        $enhancedMessage = $userMessage;
+        if ($musicContext) {
+            $enhancedMessage = $userMessage . "\n\n[Additional Context - Use naturally in your response]:\n" . $musicContext;
+        }
+        
         $contents = $this->formatConversationHistory($conversationHistory);
         $contents[] = [
             'role' => 'user',
-            'parts' => [['text' => $userMessage]]
+            'parts' => [['text' => $enhancedMessage]]
         ];
         
         $data = [
@@ -147,5 +161,129 @@ class AIController {
     
     public function isAvailable() {
         return $this->apiKey !== null;
+    }
+    
+    /**
+     * Detect music-related queries and fetch relevant data from Last.fm
+     */
+    private function detectAndFetchMusicData($message) {
+        $messageLower = strtolower($message);
+        
+        // Keywords that indicate music queries
+        $musicKeywords = ['song', 'track', 'album', 'artist', 'music', 'band', 'singer', 'similar', 'recommendation', 'like'];
+        $isMusicQuery = false;
+        
+        foreach ($musicKeywords as $keyword) {
+            if (strpos($messageLower, $keyword) !== false) {
+                $isMusicQuery = true;
+                break;
+            }
+        }
+        
+        if (!$isMusicQuery) {
+            return null;
+        }
+        
+        // Extract song and artist information
+        $extracted = $this->extractMusicInfo($message);
+        
+        if (!$extracted) {
+            return null;
+        }
+        
+        $musicData = "";
+        
+        // Fetch appropriate data based on what was extracted
+        if (isset($extracted['artist']) && isset($extracted['track'])) {
+            // Get track info
+            $trackInfo = $this->musicController->getTrackInfo($extracted['track'], $extracted['artist']);
+            if ($trackInfo) {
+                $musicData .= $this->musicController->formatTrackForAI($trackInfo);
+            }
+            
+            // Get similar tracks for recommendations
+            $similarTracks = $this->musicController->getSimilarTracks($extracted['track'], $extracted['artist'], 5);
+            if ($similarTracks && isset($similarTracks['similartracks']['track'])) {
+                $musicData .= "\nSimilar Tracks:\n";
+                foreach (array_slice($similarTracks['similartracks']['track'], 0, 5) as $track) {
+                    $musicData .= "- " . $track['name'] . " by " . $track['artist']['name'] . "\n";
+                }
+            }
+        } elseif (isset($extracted['artist'])) {
+            // Get artist info
+            $artistInfo = $this->musicController->getArtistInfo($extracted['artist']);
+            if ($artistInfo) {
+                $musicData .= $this->musicController->formatArtistForAI($artistInfo);
+            }
+            
+            // Get top tracks
+            $topTracks = $this->musicController->getArtistTopTracks($extracted['artist'], 5);
+            if ($topTracks && isset($topTracks['toptracks']['track'])) {
+                $musicData .= "\nTop Tracks:\n";
+                foreach ($topTracks['toptracks']['track'] as $track) {
+                    $musicData .= "- " . $track['name'] . "\n";
+                }
+            }
+            
+            // Get similar artists
+            $similarArtists = $this->musicController->getSimilarArtists($extracted['artist'], 5);
+            if ($similarArtists && isset($similarArtists['similarartists']['artist'])) {
+                $musicData .= "\nSimilar Artists:\n";
+                foreach ($similarArtists['similarartists']['artist'] as $artist) {
+                    $musicData .= "- " . $artist['name'] . "\n";
+                }
+            }
+        }
+        
+        return !empty($musicData) ? $musicData : null;
+    }
+    
+    /**
+     * Extract song/artist names from user message
+     */
+    private function extractMusicInfo($message) {
+        // Patterns to extract track and artist
+        $patterns = [
+            // "song by artist" or "track by artist"
+            '/(?:song|track)\s+["\']?([^"\']+?)["\']?\s+by\s+([^,.?!]+)/i',
+            // "song - artist"
+            '/["\']?([^"\']+?)["\']?\s+-\s+([^,.?!]+)/i',
+            // "artist's song"
+            '/([^"\']+?)\'s\s+(?:song|track)\s+["\']?([^"\']+?)["\']?/i',
+            // Just artist name
+            '/(?:artist|band|singer)\s+["\']?([^"\']+?)["\']?(?:\s|$|\.|\?|!)/i',
+        ];
+        
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $message, $matches)) {
+                if (count($matches) === 3) {
+                    // Song and artist found
+                    return [
+                        'track' => trim($matches[1]),
+                        'artist' => trim($matches[2])
+                    ];
+                } elseif (count($matches) === 2) {
+                    // Only artist found
+                    return [
+                        'artist' => trim($matches[1])
+                    ];
+                }
+            }
+        }
+        
+        // Fallback: look for quoted strings as potential song/artist names
+        if (preg_match_all('/["\']([^"\']+)["\']/', $message, $matches)) {
+            if (count($matches[1]) >= 2) {
+                return [
+                    'track' => trim($matches[1][0]),
+                    'artist' => trim($matches[1][1])
+                ];
+            } elseif (count($matches[1]) === 1) {
+                // Could be either song or artist - assume artist for broader recommendations
+                return ['artist' => trim($matches[1][0])];
+            }
+        }
+        
+        return null;
     }
 }
