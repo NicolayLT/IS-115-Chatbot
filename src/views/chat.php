@@ -73,30 +73,6 @@
         <!-- User Settings Modal -->
         <div id="userSettingsModal" class="modal">
             <div class="modal-content">
-                <!-- Left Sidebar Navigation -->
-                <div class="modal-sidebar">
-                    <a href="#section-profile" class="modal-nav-item active" onclick="scrollToSection('profile')">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
-                        </svg>
-                        Profile
-                    </a>
-                    <a href="#section-account" class="modal-nav-item" onclick="scrollToSection('account')">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="3"></circle>
-                            <path d="M12 1v6m0 6v6m6-12-6 6m-6 0 6 6m6-6-6-6m-6 0 6 6"></path>
-                        </svg>
-                        Account
-                    </a>
-                    <a href="#section-preferences" class="modal-nav-item" onclick="scrollToSection('preferences')">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
-                            <circle cx="12" cy="12" r="3"></circle>
-                        </svg>
-                        Preferences
-                    </a>
-                </div>
 
                 <!-- Main Content Area -->
                 <div class="modal-main">
@@ -111,18 +87,51 @@
                             <h3>Profile Information</h3>
                             <p><strong>Username:</strong> <?php echo htmlspecialchars($_SESSION['username'] ?? 'User'); ?></p>
                             <p><strong>Email:</strong> <?php echo htmlspecialchars($_SESSION['email'] ?? 'No email found'); ?></p>
-                        </div>
-
-                        <!-- Account Section -->
-                        <div id="section-account">
-                            <h3>Account Settings</h3>
-                            <div class="form-group">
-                                <label>Username</label>
-                                <input type="text" placeholder="Username">
-                            </div>
                             <div class="form-group form-group-spaced">
                                 <label>Change password</label>
-                                <button class="btn change-password-btn" type="button">Change Password</button>
+                                <button class="btn change-password-btn" type="button" onclick="togglePasswordChange()">Change Password</button>
+                            </div>
+                            
+                            <!-- Password Change Form-->
+                            <div id="password-change-form" style="display: none;">
+                                <?php if (isset($_SESSION['password_change_success'])): ?>
+                                    <div style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); padding: var(--space-12); border-radius: var(--radius-base); margin-bottom: var(--space-16); color: #16a34a;">
+                                        <?php 
+                                            echo htmlspecialchars($_SESSION['password_change_success']); 
+                                            unset($_SESSION['password_change_success']);
+                                        ?>
+                                    </div>
+                                <?php endif; ?>
+                                
+                                <?php if (isset($_SESSION['password_change_errors']) && !empty($_SESSION['password_change_errors'])): ?>
+                                    <div class="error-messages" style="margin-bottom: var(--space-16);">
+                                        <?php 
+                                            foreach ($_SESSION['password_change_errors'] as $error) {
+                                                echo '<p style="margin: 4px 0;">' . htmlspecialchars($error) . '</p>';
+                                            }
+                                            unset($_SESSION['password_change_errors']);
+                                        ?>
+                                    </div>
+                                <?php endif; ?>
+                                
+                                <form method="POST">
+                                    <div class="form-group form-group-spaced">
+                                        <label for="current-password">Current Password</label>
+                                        <input type="password" id="current-password" name="current_password" class="modal-input" required>
+                                    </div>
+                                    <div class="form-group form-group-spaced">
+                                        <label for="new-password">New Password</label>
+                                        <input type="password" id="new-password" name="new_password" class="modal-input" required>
+                                    </div>
+                                    <div class="form-group form-group-spaced">
+                                        <label for="confirm-password">Confirm Password</label>
+                                        <input type="password" id="confirm-password" name="confirm_password" class="modal-input" required>
+                                    </div>
+                                    <div class="form-group form-group-spaced">
+                                        <button type="submit" name="change_password" class="btn btn-primary">Update Password</button>
+                                        <button type="button" class="btn" onclick="togglePasswordChange()">Cancel</button>
+                                    </div>
+                                </form>
                             </div>
                         </div>
 

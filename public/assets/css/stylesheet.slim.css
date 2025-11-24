@@ -205,8 +205,9 @@ body{margin:0;height:100vh}
 .modal-body h3{margin:0;margin-top:80px;font-size:18px;color:var(--color-text);padding-bottom:var(--space-12);border-bottom:2px solid var(--color-border);width:90%;margin-bottom:var(--space-20)}
 .modal-body h3:first-child{margin-top:0}
 .modal-body > div[id^="section-"]:not(:last-child){margin-bottom:40px}
-.change-password-btn{background:var(--color-background);color:var(--color-text);border:2px solid var(--color-border);width:37%;text-align:left;font-weight:400}
+.change-password-btn{background:var(--color-background);color:var(--color-text);border:2px solid var(--color-border);padding:var(--space-10) var(--space-16);display:inline-block;text-align:center;font-weight:400;max-width:175px;width:auto}
 .change-password-btn:hover{background:var(--color-secondary)}
+#password-change-form .form-group button{display:inline-block;margin:0 var(--space-6);max-width:175px;width:auto}
 .modal-select{width:100%;padding:var(--space-12);border:2px solid var(--color-border);border-radius:var(--radius-base);background:var(--color-background);color:var(--color-text);font-family:var(--font-family-base)}
 .modal-page{display:none}
 .modal-page.active{display:block}

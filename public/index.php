@@ -102,6 +102,24 @@ if (isset($_POST['update_title']) && isset($_POST['update_title_session_id'])) {
     exit;
 }
 
+// Handle password change
+if (isset($_POST['change_password'])) {
+    $currentPassword = $_POST['current_password'] ?? '';
+    $newPassword = $_POST['new_password'] ?? '';
+    $confirmPassword = $_POST['confirm_password'] ?? '';
+    
+    if ($authController->changePassword($_SESSION['user_id'], $currentPassword, $newPassword, $confirmPassword)) {
+        // Password changed successfully
+        $_SESSION['password_change_success'] = 'Password updated successfully!';
+    } else {
+        // Store errors in session
+        $_SESSION['password_change_errors'] = $authController->getErrors();
+    }
+    
+    header('Location: index.php');
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Handle user message
     if (isset($_POST['message'])) {
