@@ -90,10 +90,25 @@
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['username'] = $user['username'];
         $_SESSION['email'] = $user['email'];
+        $_SESSION['role'] = $user['role'] ?? 'user';
         $_SESSION['logged_in'] = true;
 
         if (!isset($_SESSION['chat'])) {
             $_SESSION['chat'] = [];
+        }
+    }
+
+    // Check if current user is an admin
+    public function isAdmin() {
+        return $this->isLoggedIn() && isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
+    }
+
+    // Require admin access - redirects if not admin
+    public function requireAdmin() {
+        if (!$this->isAdmin()) {
+            $_SESSION['access_error'] = 'Access denied. You do not have permission to view the admin panel.';
+            header('Location: index.php');
+            exit;
         }
     }
 

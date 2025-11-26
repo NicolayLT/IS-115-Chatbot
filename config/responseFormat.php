@@ -18,6 +18,9 @@ function formatAIMessage($text) {
     // Bullet points: * item or - item (process BEFORE italic)
     $text = preg_replace('/^[\*\-] (.+)$/m', '<li>$1</li>', $text);
     
+    // Numbered lists: 1. item, 2. item, etc.
+    $text = preg_replace('/^\d+\. (.+)$/m', '<li>$1</li>', $text);
+    
     // Wrap consecutive <li> in <ul>
     $text = preg_replace('/(<li>.*?<\/li>\s*)+/s', '<ul>$0</ul>', $text);
     
@@ -30,11 +33,32 @@ function formatAIMessage($text) {
     // Code: `code`
     $text = preg_replace('/`(.+?)`/', '<code>$1</code>', $text);
     
-    // Convert line breaks to <br>
-    $text = nl2br($text);
+    // Convert double line breaks to paragraph breaks
+    // Split by double newlines to create paragraphs
+    $paragraphs = preg_split('/\n{2,}/', $text);
     
-    // Remove excessive <br> tags (more than 2 consecutive)
-    $text = preg_replace('/(<br\s*\/?>){3,}/', '<br><br>', $text);
+    $formatted = [];
+    foreach ($paragraphs as $para) {
+        $para = trim($para);
+        if (empty($para)) continue;
+        
+        // Don't wrap if it's already a block element (headers, lists)
+        if (preg_match('/^<(h[2-4]|ul|ol|li)/', $para)) {
+            $formatted[] = $para;
+        } else {
+            // Convert single line breaks within paragraph to <br>
+            $para = str_replace("\n", '<br>', $para);
+            $formatted[] = '<p>' . $para . '</p>';
+        }
+    }
+    
+    $text = implode("\n", $formatted);
+    
+    // Clean up any empty paragraphs
+    $text = preg_replace('/<p>\s*<\/p>/', '', $text);
+    
+    // Fix any nested paragraph issues (ul inside p)
+    $text = preg_replace('/<p>(<ul>.*?<\/ul>)<\/p>/s', '$1', $text);
     
     return $text;
 }
