@@ -74,6 +74,104 @@ function editTitle(element) {
         });
 }
 
+// User Settings Modal
+function openUserSettings() {
+    const modal = document.getElementById('userSettingsModal');
+    if (modal) {
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeUserSettings() {
+    const modal = document.getElementById('userSettingsModal');
+    if (modal) {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+        
+        // Hide password change form and reset button text
+        const form = document.getElementById('password-change-form');
+        const button = document.querySelector('.change-password-btn');
+        if (form && button) {
+            form.style.display = 'none';
+            button.textContent = 'Change Password';
+            // Clear form fields
+            form.querySelectorAll('input').forEach(input => input.value = '');
+        }
+    }
+}
+
+function switchModalPage(pageName) {
+    // Hide all pages
+    document.querySelectorAll('.modal-page').forEach(page => {
+        page.classList.remove('active');
+    });
+    
+    // Remove active from all nav items
+    document.querySelectorAll('.modal-nav-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    
+    // Show selected page
+    const selectedPage = document.getElementById('modal-page-' + pageName);
+    if (selectedPage) {
+        selectedPage.classList.add('active');
+    }
+    
+    // Add active to clicked nav item
+    Event.currentTarget.classList.add('active');
+}
+
+function scrollToSection(sectionName) {
+    // Remove active from all nav items
+    document.querySelectorAll('.modal-nav-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    
+    // Add active to clicked nav item
+    event.currentTarget.classList.add('active');
+    
+    // Scroll to section
+    const section = document.getElementById('section-' + sectionName);
+    if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    
+    // Prevent default anchor behavior
+    event.preventDefault();
+}
+
+// Close modal when clicking outside
+window.addEventListener('click', function(event) {
+    const modal = document.getElementById('userSettingsModal');
+    if (event.target === modal) {
+        closeUserSettings();
+    }
+});
+
+// Close modal on Escape key
+window.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeUserSettings();
+    }
+});
+
+// Toggle password change form
+function togglePasswordChange() {
+    const form = document.getElementById('password-change-form');
+    const button = document.querySelector('.change-password-btn');
+    
+    if (form.style.display === 'none') {
+        form.style.display = 'block';
+        button.textContent = 'Hide Password';
+    } else {
+        form.style.display = 'none';
+        button.textContent = 'Change Password';
+        // Clear form fields
+        form.querySelectorAll('input').forEach(input => input.value = '');
+    }
+}
+
 // Auto-scroll chatbox to bottom on new messages
 function scrollToBottom(element) {
     if (element) {

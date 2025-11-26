@@ -56,7 +56,7 @@
             </div>
 
             <!-- User Profile (at bottom of sidebar) -->
-            <div class="user-profile">
+            <div class="user-profile" onclick="openUserSettings()" style="cursor: pointer;">
                 <div class="user-icon">
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -65,10 +65,103 @@
                 </div>
                 <div class="user-info">
                     <span class="username"><?php echo htmlspecialchars($_SESSION['username'] ?? 'User'); ?></span>
-                    <a href="index.php?logout=true" class="logout-link">Logout</a>
+                    <a href="index.php?logout=true" class="logout-link" onclick="event.stopPropagation();">Logout</a>
                 </div>
             </div>
         </aside>
+
+        <!-- User Settings Modal -->
+        <div id="userSettingsModal" class="modal">
+            <div class="modal-content">
+
+                <!-- Main Content Area -->
+                <div class="modal-main">
+                    <div class="modal-header">
+                        <h2>User Settings</h2>
+                        <button class="modal-close" onclick="closeUserSettings()">&times;</button>
+                    </div>
+                    
+                    <div class="modal-body">
+                        <!-- Profile Section -->
+                        <div id="section-profile">
+                            <h3>Profile Information</h3>
+                            <p><strong>Username:</strong> <?php echo htmlspecialchars($_SESSION['username'] ?? 'User'); ?></p>
+                            <p><strong>Email:</strong> <?php echo htmlspecialchars($_SESSION['email'] ?? 'No email found'); ?></p>
+                            <div class="form-group form-group-spaced">
+                                <label>Change password</label>
+                                <button class="btn change-password-btn" type="button" onclick="togglePasswordChange()">Change Password</button>
+                            </div>
+                            
+                            <!-- Password Change Form-->
+                            <div id="password-change-form" style="display: none;">
+                                <?php if (isset($_SESSION['password_change_success'])): ?>
+                                    <div style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); padding: var(--space-12); border-radius: var(--radius-base); margin-bottom: var(--space-16); color: #16a34a;">
+                                        <?php 
+                                            echo htmlspecialchars($_SESSION['password_change_success']); 
+                                            unset($_SESSION['password_change_success']);
+                                        ?>
+                                    </div>
+                                <?php endif; ?>
+                                
+                                <?php if (isset($_SESSION['password_change_errors']) && !empty($_SESSION['password_change_errors'])): ?>
+                                    <div class="error-messages" style="margin-bottom: var(--space-16);">
+                                        <?php 
+                                            foreach ($_SESSION['password_change_errors'] as $error) {
+                                                echo '<p style="margin: 4px 0;">' . htmlspecialchars($error) . '</p>';
+                                            }
+                                            unset($_SESSION['password_change_errors']);
+                                        ?>
+                                    </div>
+                                <?php endif; ?>
+                                
+                                <form method="POST">
+                                    <div class="form-group form-group-spaced">
+                                        <label for="current-password">Current Password</label>
+                                        <input type="password" id="current-password" name="current_password" class="modal-input" required>
+                                    </div>
+                                    <div class="form-group form-group-spaced">
+                                        <label for="new-password">New Password</label>
+                                        <input type="password" id="new-password" name="new_password" class="modal-input" required>
+                                    </div>
+                                    <div class="form-group form-group-spaced">
+                                        <label for="confirm-password">Confirm Password</label>
+                                        <input type="password" id="confirm-password" name="confirm_password" class="modal-input" required>
+                                    </div>
+                                    <div class="form-group form-group-spaced">
+                                        <button type="submit" name="change_password" class="btn btn-primary">Update Password</button>
+                                        <button type="button" class="btn" onclick="togglePasswordChange()">Cancel</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Preferences Section -->
+                        <div id="section-preferences">
+                            <h3>Preferences</h3>
+                            <div class="form-group">
+                                <label>Language</label>
+                                <select class="modal-select">
+                                    <option>English</option>
+                                    <option>Norwegian</option>
+                                </select>
+                            </div>
+                            <div class="form-group form-group-spaced">
+                                <label>Theme</label>
+                                <select class="modal-select">
+                                    <option>Light</option>
+                                    <option>Dark</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button class="btn btn-primary">Save Changes</button>
+                        <button class="btn" onclick="closeUserSettings()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- Main Chat Area -->
         <main class="chat-area">

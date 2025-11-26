@@ -146,4 +146,37 @@
         return $this->errors;
     }
 
+    public function changePassword($userId, $currentPassword, $newPassword, $confirmPassword) {
+        $this->errors = [];
+
+        $user = $this->userModel->findById($userId);
+        if (!$user) {
+            $this->errors[] = 'User not found.';
+            return false;
+        }
+
+        if (!$this->userModel->verifyPassword($currentPassword, $user['password'])) {
+            $this->errors[] = 'Current password is incorrect.';
+            return false;
+        }
+
+        if ($newPassword !== $confirmPassword) {
+            $this->errors[] = 'New password and confirmation do not match.';
+            return false;
+        }
+
+        if (strlen($newPassword) < 6) {
+            $this->errors[] = 'New password must be at least 6 characters.';
+            return false;
+        } elseif (!preg_match('/[A-Z]/', $newPassword)) {
+            $this->errors[] = 'New password must contain at least one uppercase letter.';
+            return false;
+        } elseif (!preg_match('/[!@#$%^&*(),.?":{}|<>]/', $newPassword)) {
+            $this->errors[] = 'New password must contain at least one special character.';
+            return false;
+        }
+
+        return $this->userModel->updatePassword($userId, $newPassword);
+    }
+
  }

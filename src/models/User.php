@@ -136,5 +136,15 @@ class User {
         $stmt = $this->db->prepare("UPDATE users set updated_at = NOW() where id = :id");
         return $stmt->execute([':id' => $userId]);
     }
+
+    public function updatePassword($userId, $newPassword)
+    {
+        $hashedPassword = password_hash($newPassword, PASSWORD_BCRYPT);
+        $stmt = $this->db->prepare("UPDATE users SET password = :password WHERE id = :id");
+        return $stmt->execute([
+            ':password' => $hashedPassword,
+            ':id' => $userId
+        ]);
+    }
 }
 ?>
