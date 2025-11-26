@@ -65,24 +65,25 @@ if ($page === 'admin') {
     $userModel = new User();
     $chatSessionModel = new ChatSession();
     
-    // Pagination and filter settings
+    // Pagination settings
     $usersPerPage = 50;
     $currentPage = isset($_GET['p']) ? max(1, intval($_GET['p'])) : 1;
-    $roleFilter = isset($_GET['role']) ? $_GET['role'] : 'all';
     $offset = ($currentPage - 1) * $usersPerPage;
     
     // Get admin panel data using models
     try {
-        // Get total count for pagination
-        $filteredTotal = $userModel->countUsers($roleFilter);
-        $totalPages = ceil($filteredTotal / $usersPerPage);
+        // Get admin user info
+        $adminUser = $userModel->getAdmin();
         
-        // Get users with pagination
-        $users = $userModel->getAllUsers($roleFilter, $usersPerPage, $offset);
+        // Get total count for pagination (regular users only)
+        $totalRegularUsers = $userModel->getTotalUsers();
+        $totalPages = ceil($totalRegularUsers / $usersPerPage);
         
-        // Get statistics (always show totals regardless of filter)
+        // Get regular users with message counts (paginated)
+        $users = $userModel->getRegularUsersWithMessageCount($usersPerPage, $offset);
+        
+        // Get statistics
         $totalUsers = $userModel->getTotalUsers();
-        $adminUsers = $userModel->getTotalAdmins();
         $totalSessions = $chatSessionModel->getTotalSessions();
         $totalMessages = $chatSessionModel->getTotalMessages();
         

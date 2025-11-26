@@ -263,12 +263,10 @@ body{margin:0;height:100vh}
 .stat-value{font-size:28px;font-weight:700;color:var(--color-text)}
 .stat-label{font-size:13px;color:var(--color-text-secondary)}
 
-.admin-section{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-24);box-shadow:var(--shadow-sm)}
+.admin-section{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-24);box-shadow:var(--shadow-sm);margin-bottom:var(--space-20)}
 .admin-section h2{margin:0 0 var(--space-20);font-size:18px;color:var(--color-text)}
 .admin-section-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--space-16);margin-bottom:var(--space-20)}
 .admin-section-header h2{margin:0}
-.admin-filters{display:flex;align-items:center;gap:var(--space-12);flex-wrap:wrap}
-.admin-filters label{font-size:13px;color:var(--color-text-secondary);font-weight:500}
 .admin-select{padding:var(--space-8) var(--space-12);border:1px solid var(--color-border);border-radius:var(--radius-base);background:var(--color-background);color:var(--color-text);font-size:var(--font-size-base);cursor:pointer;min-width:140px}
 .admin-select:focus{outline:none;border-color:var(--color-primary);box-shadow:var(--focus-ring)}
 .filter-count{font-size:13px;color:var(--color-text-secondary);padding-left:var(--space-12);border-left:1px solid var(--color-border)}

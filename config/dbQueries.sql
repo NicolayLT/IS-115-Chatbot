@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS user_sessions (
     INDEX idx_user_id (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Insert sample users (password is 'Password1!' for all users - hashed with bcrypt)
+-- Insert sample users (password is 'password' for all users - hashed with bcrypt)
 -- Note: In production, each user should have a unique password
 INSERT INTO users (username, email, password, role) VALUES
 -- First admin user
@@ -107,3 +107,4 @@ INSERT INTO users (username, email, password, role) VALUES
 ('tony_stark', 'tony.stark@email.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'user'),
 ('uma_thurman', 'uma.thurman@email.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'user'),
 ('vincent_vega', 'vincent.vega@email.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'user');
+('jake', 'jake@email.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'user');
