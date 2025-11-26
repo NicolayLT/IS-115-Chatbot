@@ -232,7 +232,6 @@ body{margin:0;height:100vh}
   .modal-nav-item{border-left:none;border-bottom:3px solid transparent;white-space:nowrap}
   .modal-nav-item.active{border-left:none;border-bottom-color:var(--color-primary)}
 }
-}
 
 /* Loading dots animation */
 .loading-dots{display:inline-flex;gap:6px;align-items:center}
