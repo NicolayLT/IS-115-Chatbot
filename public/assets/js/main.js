@@ -197,4 +197,137 @@ document.addEventListener('DOMContentLoaded', function() {
             subtree: true
         });
     }
+    
+    // Attach AJAX handler to chat form
+    const chatForm = document.querySelector('.input-area form');
+    if (chatForm) {
+        console.log('Chat form found, attaching event listener');
+        
+        chatForm.addEventListener('submit', function(e) {
+            console.log('Form submit event triggered');
+            sendMessage(e);
+        }, true);
+        
+        // Handle Enter key in textarea
+        const textarea = chatForm.querySelector('textarea[name="message"]');
+        if (textarea) {
+            console.log('Textarea found');
+            textarea.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    console.log('Enter key pressed, triggering submit');
+                    const submitEvent = new Event('submit', { 
+                        bubbles: true, 
+                        cancelable: true 
+                    });
+                    chatForm.dispatchEvent(submitEvent);
+                }
+            });
+        }
+    } else {
+        console.log('Chat form NOT found');
+    }
 });
+
+// Handle message sending via AJAX
+function sendMessage(event) {
+    console.log('sendMessage called');
+    event.preventDefault();
+    event.stopPropagation();
+    
+    const form = event.target;
+    const textarea = form.querySelector('textarea[name="message"]');
+    const userMessage = textarea.value.trim();
+    
+    console.log('User message:', userMessage);
+    
+    if (!userMessage) return;
+    
+    const messagesContainer = document.querySelector('.messages-container');
+    
+    // Add user message immediately
+    const userMessageDiv = document.createElement('div');
+    userMessageDiv.className = 'message user';
+    userMessageDiv.innerHTML = `<div class="message-content">${escapeHtml(userMessage).replace(/\n/g, '<br>')}</div>`;
+    messagesContainer.appendChild(userMessageDiv);
+    
+    // Clear textarea
+    textarea.value = '';
+    textarea.style.height = 'auto';
+    
+    // Add loading indicator
+    const loadingDiv = document.createElement('div');
+    loadingDiv.className = 'message assistant loading';
+    loadingDiv.innerHTML = `<div class="message-content"><div class="loading-dots"><span></span><span></span><span></span></div></div>`;
+    messagesContainer.appendChild(loadingDiv);
+    scrollToBottom(messagesContainer);
+    
+    console.log('Sending AJAX request...');
+    
+    const formData = new FormData();
+    formData.append('message', userMessage);
+    
+    fetch('send_message.php', { method: 'POST', body: formData })
+        .then(response => {
+            console.log('Response received:', response.status);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            // Get text first to debug JSON issues
+            return response.text().then(text => {
+                console.log('Raw response:', text);
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    console.error('JSON parse error:', e);
+                    console.error('Response text:', text);
+                    throw new Error('Invalid JSON response: ' + text.substring(0, 100));
+                }
+            });
+        })
+        .then(data => {
+            console.log('Data received:', data);
+            
+            // Remove loading indicator if it still exists
+            if (loadingDiv && loadingDiv.parentNode) {
+                loadingDiv.remove();
+            }
+            
+            if (data.success && data.formatted_response) {
+                const aiMessageDiv = document.createElement('div');
+                aiMessageDiv.className = 'message assistant';
+                aiMessageDiv.innerHTML = `<div class="message-content">${data.formatted_response}</div>`;
+                messagesContainer.appendChild(aiMessageDiv);
+                scrollToBottom(messagesContainer);
+                console.log('AI message added successfully');
+            } else {
+                console.error('Response missing formatted_response:', data);
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'message assistant';
+                errorDiv.innerHTML = `<div class="message-content" style="color: #dc3545;">Error: ${data.error || 'No response received'}</div>`;
+                messagesContainer.appendChild(errorDiv);
+                scrollToBottom(messagesContainer);
+            }
+        })
+        .catch(error => {
+            console.error('Fetch error:', error);
+            
+            // Remove loading indicator if it still exists
+            if (loadingDiv && loadingDiv.parentNode) {
+                loadingDiv.remove();
+            }
+            
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'message assistant';
+            errorDiv.innerHTML = `<div class="message-content" style="color: #dc3545;">Error: Unable to get response. ${error.message}</div>`;
+            messagesContainer.appendChild(errorDiv);
+            scrollToBottom(messagesContainer);
+        });
+    
+    return false;
+}
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
