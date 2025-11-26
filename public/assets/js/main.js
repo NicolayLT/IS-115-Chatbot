@@ -199,14 +199,16 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Attach AJAX handler to chat form
-    const chatForm = document.querySelector('.input-area form');
+    const chatForm = document.getElementById('chat-form');
     if (chatForm) {
         console.log('Chat form found, attaching event listener');
         
         chatForm.addEventListener('submit', function(e) {
             console.log('Form submit event triggered');
-            sendMessage(e);
-        }, true);
+            e.preventDefault();
+            e.stopPropagation();
+            sendMessage(this);
+        });
         
         // Handle Enter key in textarea
         const textarea = chatForm.querySelector('textarea[name="message"]');
@@ -216,11 +218,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
                     console.log('Enter key pressed, triggering submit');
-                    const submitEvent = new Event('submit', { 
-                        bubbles: true, 
-                        cancelable: true 
-                    });
-                    chatForm.dispatchEvent(submitEvent);
+                    sendMessage(chatForm);
                 }
             });
         }
@@ -230,12 +228,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Handle message sending via AJAX
-function sendMessage(event) {
-    console.log('sendMessage called');
-    event.preventDefault();
-    event.stopPropagation();
-    
-    const form = event.target;
+function sendMessage(form) {
     const textarea = form.querySelector('textarea[name="message"]');
     const userMessage = textarea.value.trim();
     
@@ -296,8 +289,24 @@ function sendMessage(event) {
             if (data.success && data.formatted_response) {
                 const aiMessageDiv = document.createElement('div');
                 aiMessageDiv.className = 'message assistant';
-                aiMessageDiv.innerHTML = `<div class="message-content">${data.formatted_response}</div>`;
+                
+                let metadataHtml = '';
+                if (data.metadata) {
+                    metadataHtml = createMetadataHtml(data.metadata);
+                }
+                
+                aiMessageDiv.innerHTML = `<div class="message-content">${data.formatted_response}</div>${metadataHtml}`;
                 messagesContainer.appendChild(aiMessageDiv);
+                
+                const toggle = aiMessageDiv.querySelector('.metadata-toggle');
+                if (toggle) {
+                    toggle.addEventListener('click', function() {
+                        this.classList.toggle('expanded');
+                        const content = this.nextElementSibling;
+                        content.classList.toggle('show');
+                    });
+                }
+                
                 scrollToBottom(messagesContainer);
                 console.log('AI message added successfully');
             } else {
@@ -330,4 +339,76 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+}
+
+function createMetadataHtml(metadata) {
+    if (!metadata) return '';
+    
+    const hasSearch = metadata.searchQueries && metadata.searchQueries.length > 0;
+    const hasSources = metadata.sources && metadata.sources.length > 0;
+    const hasTokens = metadata.tokens && metadata.tokens.total > 0;
+    
+    if (!hasSearch && !hasSources && !hasTokens) return '';
+    
+    let sectionsHtml = '';
+    
+    if (hasTokens) {
+        sectionsHtml += `
+            <div class="metadata-section">
+                <h4>📊 Token Usage</h4>
+                <div class="token-stats">
+                    <div class="token-stat">
+                        <span class="label">Prompt:</span>
+                        <span class="value">${metadata.tokens.prompt.toLocaleString()}</span>
+                    </div>
+                    <div class="token-stat">
+                        <span class="label">Response:</span>
+                        <span class="value">${metadata.tokens.response.toLocaleString()}</span>
+                    </div>
+                    <div class="token-stat">
+                        <span class="label">Total:</span>
+                        <span class="value">${metadata.tokens.total.toLocaleString()}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    if (hasSearch) {
+        const queriesHtml = metadata.searchQueries
+            .map(q => `<li>"${escapeHtml(q)}"</li>`)
+            .join('');
+        sectionsHtml += `
+            <div class="metadata-section">
+                <h4>🔍 Search Queries</h4>
+                <ul>${queriesHtml}</ul>
+            </div>
+        `;
+    }
+    
+    if (hasSources) {
+        const sourcesHtml = metadata.sources
+            .map(s => `<li><a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener">${escapeHtml(s.title)}</a></li>`)
+            .join('');
+        sectionsHtml += `
+            <div class="metadata-section">
+                <h4>📚 Sources</h4>
+                <ul>${sourcesHtml}</ul>
+            </div>
+        `;
+    }
+    
+    const toggleText = hasSearch ? '🔍 Search & Details' : '📊 Details';
+    
+    return `
+        <div class="message-metadata">
+            <button class="metadata-toggle">
+                <span>${toggleText}</span>
+                <span class="arrow">▼</span>
+            </button>
+            <div class="metadata-content">
+                ${sectionsHtml}
+            </div>
+        </div>
+    `;
 }
