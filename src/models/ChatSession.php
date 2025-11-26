@@ -134,6 +134,24 @@ class ChatSession {
         }
     }
     /**
+     * Gets the total number of chat sessions.
+     * @return int Total number of chat sessions.
+     */
+    public function getTotalSessions() {
+        $stmt = $this->db->query("SELECT COUNT(*) as total FROM chat_sessions");
+        return $stmt->fetch()['total'];
+    }
+
+    /**
+     * Gets the total number of chat messages.
+     * @return int Total number of chat messages.
+     */
+    public function getTotalMessages() {
+        $stmt = $this->db->query("SELECT COUNT(*) as total FROM chat_messages");
+        return $stmt->fetch()['total'];
+    }
+
+    /**
      * Possible further methods:
      * verifySessionOwnership($sessionId, $userId)
      * clearSessionMessages($sessionId)

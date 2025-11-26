@@ -153,6 +153,16 @@
                                 </select>
                             </div>
                         </div>
+
+                        <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
+                        <!-- Admin Section (only visible to admins) -->
+                        <div id="section-admin">
+                            <h3>Administration</h3>
+                            <div class="form-group form-group-spaced">
+                                <a href="index.php?page=admin" class="btn btn-admin">Open Admin Panel</a>
+                            </div>
+                        </div>
+                        <?php endif; ?>
                     </div>
                     
                     <div class="modal-footer">
@@ -165,12 +175,19 @@
 
         <!-- Main Chat Area -->
         <main class="chat-area">
+            <!-- Access Error Message -->
+            <?php if (isset($_SESSION['access_error'])): ?>
+                <div class="access-error-banner">
+                    <?php 
+                        echo htmlspecialchars($_SESSION['access_error']); 
+                        unset($_SESSION['access_error']);
+                    ?>
+                </div>
+            <?php endif; ?>
+
             <!-- Header -->
             <header class="chat-header">
                 <h1>Music bot</h1>
-                <div class="theme-toggle">
-                    <button id="toggle-theme">Switch to Dark Mode</button>
-                </div>
             </header>
 
             <!-- Messages Container -->

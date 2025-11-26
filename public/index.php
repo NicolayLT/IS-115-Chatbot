@@ -5,9 +5,14 @@ session_start();
 require_once __DIR__ . '/../src/controllers/AuthController.php';
 require_once __DIR__ . '/../src/controllers/ChatController.php';
 require_once __DIR__ . '/../src/controllers/AIController.php';
+require_once __DIR__ . '/../src/models/User.php';
+require_once __DIR__ . '/../src/models/ChatSession.php';
+require_once __DIR__ . '/../config/dbConnection.php';
 
 // Initialize AuthController and error array
 $authController = new AuthController();
+$chatController = new ChatController();
+$aiController = new AIController();
 
 $errors = [];
 
@@ -51,8 +56,44 @@ if (!$authController->isLoggedIn()) {
     exit;
 }
 
-$chatController = new ChatController();
-$aiController = new AIController();
+// Handle admin page access
+if ($page === 'admin') {
+    // Double-check admin status
+    $authController->requireAdmin();
+    
+    // Initialize models
+    $userModel = new User();
+    $chatSessionModel = new ChatSession();
+    
+    // Pagination and filter settings
+    $usersPerPage = 50;
+    $currentPage = isset($_GET['p']) ? max(1, intval($_GET['p'])) : 1;
+    $roleFilter = isset($_GET['role']) ? $_GET['role'] : 'all';
+    $offset = ($currentPage - 1) * $usersPerPage;
+    
+    // Get admin panel data using models
+    try {
+        // Get total count for pagination
+        $filteredTotal = $userModel->countUsers($roleFilter);
+        $totalPages = ceil($filteredTotal / $usersPerPage);
+        
+        // Get users with pagination
+        $users = $userModel->getAllUsers($roleFilter, $usersPerPage, $offset);
+        
+        // Get statistics (always show totals regardless of filter)
+        $totalUsers = $userModel->getTotalUsers();
+        $adminUsers = $userModel->getTotalAdmins();
+        $totalSessions = $chatSessionModel->getTotalSessions();
+        $totalMessages = $chatSessionModel->getTotalMessages();
+        
+    } catch (PDOException $e) {
+        $users = [];
+        $adminError = "Could not fetch data: " . $e->getMessage();
+    }
+    
+    require_once __DIR__ . '/../src/views/admin.php';
+    exit;
+}
 
 if (!isset($_SESSION['chat'])) {
     $_SESSION['chat'] = [];
