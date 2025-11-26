@@ -137,17 +137,24 @@ body{margin:0;height:100vh}
 .message{display:flex;flex-direction:column;gap:var(--space-4);max-width:70%}
 .message.user{align-self:flex-end}
 .message.assistant{align-self:flex-start}
-.message-content{padding:var(--space-12) var(--space-16);border-radius:var(--radius-lg);line-height:1.4;word-wrap:break-word;background:var(--color-secondary);border:1px solid var(--color-border)}
+.message-content{padding:var(--space-16) var(--space-20);border-radius:var(--radius-lg);line-height:1.5;word-wrap:break-word;background:var(--color-secondary);border:1px solid var(--color-border)}
 .message.assistant .message-content{border-top:2px solid var(--color-primary)}
-.message-content h2,.message-content h3,.message-content h4{margin:2px 0;font-weight:600}
+.message-content{line-height:1.6}
+.message-content h2,.message-content h3,.message-content h4{margin:var(--space-16) 0 var(--space-8) 0;font-weight:600}
 .message-content h2:first-child,.message-content h3:first-child,.message-content h4:first-child{margin-top:0}
-.message-content ul{margin:2px 0;padding-left:var(--space-20)}
-.message-content li{margin: -7px;}
-.message-content p{margin:2px 0}
+.message-content ul,.message-content ol{margin:var(--space-12) 0;padding-left:var(--space-24)}
+.message-content li{margin-bottom:var(--space-8);line-height:1.5}
+.message-content li:last-child{margin-bottom:0}
+.message-content p{margin:var(--space-12) 0}
+.message-content p:first-child{margin-top:0}
+.message-content p:last-child{margin-bottom:0}
 .message-content strong{font-weight:700}
 .message-content em{font-style:italic}
 .message-content code{background:rgba(0,0,0,0.1);padding:2px 6px;border-radius:4px;font-family:monospace;font-size:0.9em}
+.message-content br{display:block;content:"";margin-top:var(--space-6)}
 .message-content br:first-child{display:none}
+.message-content ul + p,.message-content ol + p,.message-content p + ul,.message-content p + ol{margin-top:var(--space-12)}
+.message-content h2 + ul,.message-content h3 + ul,.message-content h4 + ul{margin-top:var(--space-8)}
 .message-time{font-size:11px;color:var(--color-text-secondary);padding:0 var(--space-4)}
 
 /* Input - FIXED: Stays at bottom */
