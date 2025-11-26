@@ -48,17 +48,29 @@ try {
         $_SESSION['current_session_id'] = $chatController->createNewSession();
     }
     
-    // Add user message
-    $chatController->addMessage('user', $userMessage);
+    $currentSessionId = $_SESSION['current_session_id'];
+    $chatHistory = $_SESSION['chat'] ?? [];
     
-    // Get AI response
-    $aiResponse = $aiController->getResponse($userMessage, $_SESSION['chat']);
+    // Add user message to session
+    if (!isset($_SESSION['chat'])) {
+        $_SESSION['chat'] = [];
+    }
+    $_SESSION['chat'][] = ['role' => 'user', 'message' => $userMessage];
     
-    // Add AI response
-    $chatController->addMessage('assistant', $aiResponse);
+    // Close session to release lock and allow other requests
+    session_write_close();
+    
+    // Get AI response (this is the slow part)
+    $aiResponse = $aiController->getResponse($userMessage, $chatHistory);
+    
+    $metadata = $aiController->getLastResponseMetadata();
+    
+    // Re-open session to save AI response
+    session_start();
+    $_SESSION['chat'][] = ['role' => 'assistant', 'message' => $aiResponse];
     
     // Save to database
-    $chatController->saveCurrentChat($_SESSION['current_session_id']);
+    $chatController->saveCurrentChat($currentSessionId);
     
     // Format the response
     $formattedResponse = formatAIResponse($aiResponse);
@@ -70,7 +82,8 @@ try {
     echo json_encode([
         'success' => true,
         'response' => $aiResponse,
-        'formatted_response' => $formattedResponse
+        'formatted_response' => $formattedResponse,
+        'metadata' => $metadata
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     
     // Flush and end output buffering

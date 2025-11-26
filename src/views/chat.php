@@ -198,7 +198,7 @@
 
             <!-- Input Area -->
             <div class="input-area">
-                <form method="POST" action="#" id="chat-form">
+                <form method="POST" action="javascript:void(0);" id="chat-form">
                     <div class="input-container">
                         <textarea 
                             name="message" 

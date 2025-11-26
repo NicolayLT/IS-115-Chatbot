@@ -6,6 +6,7 @@ class AIController {
     private $apiEndpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
     private $systemPrompt;
     private $musicController;
+    private $lastResponseMetadata = null;
     
     public function __construct() {
         if (!isset($_ENV['GEMINI_API_KEY'])) {
@@ -35,13 +36,13 @@ class AIController {
             return "Please wait a moment before sending another message. (Rate limit)";
         }
         
-        // Detect and fetch music data if relevant
+        // Detect and fetch music data from Last.fm if relevant
         $musicContext = $this->detectAndFetchMusicData($userMessage);
         
-        // Enhance message with music context if available
+        // Enhance message with Last.fm context if available
         $enhancedMessage = $userMessage;
         if ($musicContext) {
-            $enhancedMessage = $userMessage . "\n\n[Additional Context - Use naturally in your response]:\n" . $musicContext;
+            $enhancedMessage .= "\n\n[Additional Context - Use naturally in your response]:\n" . $musicContext;
         }
         
         $contents = $this->formatConversationHistory($conversationHistory);
@@ -57,10 +58,12 @@ class AIController {
                 'topK' => 40,
                 'topP' => 0.95,
                 'maxOutputTokens' => 4096
-            ]
+            ],
+            'tools' => [
+                ['googleSearch' => new \stdClass()]
+            ],
         ];
         
-        // Add system instruction if available
         if ($this->systemPrompt) {
             $data['systemInstruction'] = [
                 'parts' => [['text' => $this->systemPrompt]]
@@ -145,24 +148,101 @@ class AIController {
     private function parseResponse($response) {
         $decoded = json_decode($response, true);
         
+        if (!$decoded) {
+            error_log("Failed to decode JSON response: " . json_last_error_msg());
+            return "Error: Invalid response from AI service.";
+        }
+        
         if (isset($decoded['error'])) {
             $error = "API Error: " . $decoded['error']['message'];
             error_log($error);
             return $error;
         }
         
-        if (isset($decoded['candidates'][0]['content']['parts'][0]['text'])) {
-            return $decoded['candidates'][0]['content']['parts'][0]['text'];
+        $this->lastResponseMetadata = [
+            'tokens' => [
+                'prompt' => $decoded['usageMetadata']['promptTokenCount'] ?? 0,
+                'response' => $decoded['usageMetadata']['candidatesTokenCount'] ?? 0,
+                'total' => $decoded['usageMetadata']['totalTokenCount'] ?? 0
+            ],
+            'searchQueries' => [],
+            'sources' => []
+        ];
+        
+        if (!isset($decoded['candidates']) || empty($decoded['candidates'])) {
+            if (isset($decoded['promptFeedback']['blockReason'])) {
+                return "Your message was blocked: " . $decoded['promptFeedback']['blockReason'];
+            }
+            return "Error: No response generated. Please try rephrasing your question.";
         }
         
-        error_log("Unexpected API response: " . print_r($decoded, true));
-        return "Error: Received unexpected response from AI service.";
+        $candidate = $decoded['candidates'][0];
+        $finishReason = $candidate['finishReason'] ?? 'UNKNOWN';
+        
+        // Handle content blocking reasons FIRST - before trying to extract text
+        if ($finishReason === 'SAFETY') {
+            return "I can't respond to that due to content restrictions. Please try a different question.";
+        }
+        
+        if ($finishReason === 'RECITATION') {
+            return "I can't reproduce that content verbatim due to copyright. I can discuss the themes, meaning, or provide analysis instead. What would you like to know?";
+        }
+        
+        if ($finishReason === 'PROHIBITED_CONTENT') {
+            return "I can't provide that specific content due to policy restrictions. Try asking for a summary, analysis, or general information instead.";
+        }
+        
+        // Extract grounding metadata
+        if (isset($candidate['groundingMetadata']) && !empty($candidate['groundingMetadata'])) {
+            $grounding = $candidate['groundingMetadata'];
+            
+            if (isset($grounding['webSearchQueries'])) {
+                $this->lastResponseMetadata['searchQueries'] = $grounding['webSearchQueries'];
+            }
+            
+            if (isset($grounding['groundingChunks'])) {
+                foreach ($grounding['groundingChunks'] as $chunk) {
+                    if (isset($chunk['web'])) {
+                        $this->lastResponseMetadata['sources'][] = [
+                            'title' => $chunk['web']['title'] ?? 'Unknown',
+                            'uri' => $chunk['web']['uri'] ?? ''
+                        ];
+                    }
+                }
+            }
+        }
+        
+        // Try to extract text from content.parts
+        if (isset($candidate['content']['parts']) && is_array($candidate['content']['parts'])) {
+            $textParts = [];
+            foreach ($candidate['content']['parts'] as $part) {
+                if (isset($part['text']) && !empty(trim($part['text']))) {
+                    $textParts[] = $part['text'];
+                }
+            }
+            if (!empty($textParts)) {
+                return implode("\n", $textParts);
+            }
+        }
+        
+        // Content exists but is empty (STOP with no text)
+        if ($finishReason === 'STOP' && isset($candidate['content'])) {
+            return "I processed your request but couldn't generate a response. Please try rephrasing your question.";
+        }
+        
+        // Fallback
+        error_log("Unhandled response structure: " . json_encode($candidate));
+        return "I couldn't generate a response for that. Please try a different question.";
     }
     
     public function isAvailable() {
         return $this->apiKey !== null;
     }
     
+    public function getLastResponseMetadata() {
+        return $this->lastResponseMetadata;
+    }
+
     /**
      * Detect music-related queries and fetch relevant data from Last.fm
      */
