@@ -7,20 +7,16 @@ class ChatSession {
         $this->db = getDB();
     }
 
-    // ? in SQL queries are placeholders for prepared statements to prevent SQL injection
     /**
-     * Creates a new chat session for a user with a default title.
+     * Creates a new chat session for a user.
      * @param int $userID
-     * @param string $title (default "New Chat" generates new title after chat)
+     * @param string $title
      * @return int The ID of the newly created chat session.
      */
     public function createSession($userID, $title = "New Chat") {
-        $stmt = $this->db->prepare("
-        INSERT INTO chat_sessions (user_id, title) 
-        VALUES (:user_id, :title)");
+        $stmt = $this->db->prepare("INSERT INTO chat_sessions (user_id, title) VALUES (?, ?)");
         $stmt->execute([$userID, $title]);
         return $this->db->lastInsertId();
-
     }
 
     /**
@@ -46,16 +42,16 @@ class ChatSession {
 
     /**
      * Retrieves all chat sessions for a specific user.
-     * Adds a preview column for the last user message.
+     * Adds a preview column for the first user message.
      * @param int $userID
-     * @return array An array of chat sessions with their details and last user message preview.
+     * @return array An array of chat sessions with their details and first user message preview.
      */
     public function getUserSessions($userID) {
         $stmt = $this->db->prepare("
-        SELECT cs.*
+        SELECT cs.*,
             (SELECT message FROM chat_messages
-            WHERE session_id = cs.id and role = 'user'
-            ORDER BY created_at DESC LIMIT 1) as preview
+            WHERE session_id = cs.id AND role = 'user'
+            ORDER BY created_at ASC LIMIT 1) as preview
         FROM chat_sessions cs 
         WHERE cs.user_id = ?
         ORDER BY cs.updated_at DESC 
@@ -69,9 +65,8 @@ class ChatSession {
      * @param int $sessionId
      * @return array|null The chat session details or null if not found.
      */
-    public function getSessionByID($sessionId) {
-        $stmt = $this->db->prepare("
-        SELECT * FROM chat_sessions WHERE id = ?");
+    public function getSessionById($sessionId) {
+        $stmt = $this->db->prepare("SELECT * FROM chat_sessions WHERE id = ?");
         $stmt->execute([$sessionId]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
@@ -115,24 +110,16 @@ class ChatSession {
     }
 
     /**
-     * Selects the first user message in a session
-     * Auto-generates a 30 character title for a chat session based on the first user message.
+     * Gets the count of messages in a session.
      * @param int $sessionId
+     * @return int Message count.
      */
-    public function autoGenerateTitle($sessionId) {
-        $stmt = $this->db->prepare("
-        SELECT message FROM chat_messages
-        WHERE session_id = ? AND role = 'user'
-        ORDER BY created_at ASC LIMIT 1");
+    public function getMessageCount($sessionId) {
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM chat_messages WHERE session_id = ?");
         $stmt->execute([$sessionId]);
-        $firstMessage = $stmt->fetchColumn();
-
-        // Generate a title based on the first user message
-        if ($firstMessage) {
-            $generatedTitle = "Chat with user: " . substr($firstMessage, 0, 30) . "...";
-            $this->updateTitle($sessionId, $generatedTitle);
-        }
+        return (int) $stmt->fetchColumn();
     }
+
     /**
      * Gets the total number of chat sessions.
      * @return int Total number of chat sessions.

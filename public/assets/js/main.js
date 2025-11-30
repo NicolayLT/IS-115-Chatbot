@@ -101,27 +101,6 @@ function closeUserSettings() {
     }
 }
 
-function switchModalPage(pageName) {
-    // Hide all pages
-    document.querySelectorAll('.modal-page').forEach(page => {
-        page.classList.remove('active');
-    });
-    
-    // Remove active from all nav items
-    document.querySelectorAll('.modal-nav-item').forEach(item => {
-        item.classList.remove('active');
-    });
-    
-    // Show selected page
-    const selectedPage = document.getElementById('modal-page-' + pageName);
-    if (selectedPage) {
-        selectedPage.classList.add('active');
-    }
-    
-    // Add active to clicked nav item
-    Event.currentTarget.classList.add('active');
-}
-
 function scrollToSection(sectionName) {
     // Remove active from all nav items
     document.querySelectorAll('.modal-nav-item').forEach(item => {
@@ -206,21 +185,17 @@ document.addEventListener('DOMContentLoaded', function() {
     // Attach AJAX handler to chat form
     const chatForm = document.querySelector('.input-area form');
     if (chatForm) {
-        console.log('Chat form found, attaching event listener');
         
         chatForm.addEventListener('submit', function(e) {
-            console.log('Form submit event triggered');
             sendMessage(e);
         }, true);
         
         // Handle Enter key in textarea
         const textarea = chatForm.querySelector('textarea[name="message"]');
         if (textarea) {
-            console.log('Textarea found');
             textarea.addEventListener('keydown', function(e) {
                 if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
-                    console.log('Enter key pressed, triggering submit');
                     const submitEvent = new Event('submit', { 
                         bubbles: true, 
                         cancelable: true 
@@ -229,23 +204,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
         }
-    } else {
-        console.log('Chat form NOT found');
     }
 });
 
 // Handle message sending via AJAX
 function sendMessage(event) {
-    console.log('sendMessage called');
+
     event.preventDefault();
     event.stopPropagation();
     
     const form = event.target;
     const textarea = form.querySelector('textarea[name="message"]');
     const userMessage = textarea.value.trim();
-    
-    console.log('User message:', userMessage);
-    
+        
     if (!userMessage) return;
     
     const messagesContainer = document.querySelector('.messages-container');
@@ -267,20 +238,17 @@ function sendMessage(event) {
     messagesContainer.appendChild(loadingDiv);
     scrollToBottom(messagesContainer);
     
-    console.log('Sending AJAX request...');
     
     const formData = new FormData();
     formData.append('message', userMessage);
     
     fetch('send_message.php', { method: 'POST', body: formData })
         .then(response => {
-            console.log('Response received:', response.status);
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
             // Get text first to debug JSON issues
             return response.text().then(text => {
-                console.log('Raw response:', text);
                 try {
                     return JSON.parse(text);
                 } catch (e) {
@@ -290,9 +258,7 @@ function sendMessage(event) {
                 }
             });
         })
-        .then(data => {
-            console.log('Data received:', data);
-            
+        .then(data => {            
             // Remove loading indicator if it still exists
             if (loadingDiv && loadingDiv.parentNode) {
                 loadingDiv.remove();
@@ -307,7 +273,6 @@ function sendMessage(event) {
                 
                 // Add metadata display if available
                 if (data.metadata) {
-                    console.log('Metadata received:', data.metadata);
                     const metadataHtml = createMetadataHtml(data.metadata);
                     if (metadataHtml) {
                         messageHtml += metadataHtml;
@@ -329,7 +294,6 @@ function sendMessage(event) {
                 }
                 
                 scrollToBottom(messagesContainer);
-                console.log('AI message added successfully');
             } else {
                 console.error('Response missing formatted_response:', data);
                 const errorDiv = document.createElement('div');
@@ -407,21 +371,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-// Show notification toast
-function showNotification(message) {
-    console.log('showNotification called:', message);
-    const notification = document.createElement('div');
-    notification.className = 'notification-toast';
-    notification.textContent = message;
-    notification.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#21808d;color:#fff;padding:12px 24px;border-radius:8px;font-weight:500;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:10000;';
-    document.body.appendChild(notification);
-    
-    setTimeout(() => {
-        notification.style.opacity = '0';
-        notification.style.transition = 'opacity 0.3s';
-        setTimeout(() => notification.remove(), 300);
-    }, 2000);
-}
+
 function createMetadataHtml(metadata) {
     if (!metadata) return '';
     
