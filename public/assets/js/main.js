@@ -296,8 +296,33 @@ function sendMessage(event) {
             if (data.success && data.formatted_response) {
                 const aiMessageDiv = document.createElement('div');
                 aiMessageDiv.className = 'message assistant';
-                aiMessageDiv.innerHTML = `<div class="message-content">${data.formatted_response}</div>`;
+                
+                // Build message content with metadata
+                let messageHtml = `<div class="message-content">${data.formatted_response}</div>`;
+                
+                // Add metadata display if available
+                if (data.metadata) {
+                    console.log('Metadata received:', data.metadata);
+                    const metadataHtml = createMetadataHtml(data.metadata);
+                    if (metadataHtml) {
+                        messageHtml += metadataHtml;
+                    }
+                }
+                
+                aiMessageDiv.innerHTML = messageHtml;
                 messagesContainer.appendChild(aiMessageDiv);
+                
+                // Add event listener for metadata toggle
+                const metadataToggle = aiMessageDiv.querySelector('.metadata-toggle');
+                if (metadataToggle) {
+                    metadataToggle.addEventListener('click', function() {
+                        const content = this.nextElementSibling;
+                        const arrow = this.querySelector('.arrow');
+                        content.classList.toggle('show');
+                        this.classList.toggle('expanded');
+                    });
+                }
+                
                 scrollToBottom(messagesContainer);
                 console.log('AI message added successfully');
             } else {

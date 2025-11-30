@@ -146,6 +146,9 @@ class AIController {
     }
     
     private function parseResponse($response) {
+        // Log full response for debugging
+        error_log("Gemini API Response: " . substr($response, 0, 2000));
+        
         $decoded = json_decode($response, true);
         
         if (!$decoded) {
@@ -192,12 +195,16 @@ class AIController {
             return "I can't provide that specific content due to policy restrictions. Try asking for a summary, analysis, or general information instead.";
         }
         
-        // Extract grounding metadata
+        // Extract grounding metadata FIRST (before checking text)
+        $hasSearchResults = false;
         if (isset($candidate['groundingMetadata']) && !empty($candidate['groundingMetadata'])) {
             $grounding = $candidate['groundingMetadata'];
+            error_log("Grounding metadata present. Keys: " . implode(', ', array_keys($grounding)));
             
-            if (isset($grounding['webSearchQueries'])) {
+            if (isset($grounding['webSearchQueries']) && !empty($grounding['webSearchQueries'])) {
                 $this->lastResponseMetadata['searchQueries'] = $grounding['webSearchQueries'];
+                $hasSearchResults = true;
+                error_log("Search queries: " . json_encode($grounding['webSearchQueries']));
             }
             
             if (isset($grounding['groundingChunks'])) {
@@ -210,10 +217,12 @@ class AIController {
                     }
                 }
             }
+        } else {
+            error_log("No grounding metadata in response");
         }
         
         // Try to extract text from content.parts
-        if (isset($candidate['content']['parts']) && is_array($candidate['content']['parts'])) {
+        if (isset($candidate['content']['parts']) && is_array($candidate['content']['parts']) && !empty($candidate['content']['parts'])) {
             $textParts = [];
             foreach ($candidate['content']['parts'] as $part) {
                 if (isset($part['text']) && !empty(trim($part['text']))) {
@@ -223,15 +232,32 @@ class AIController {
             if (!empty($textParts)) {
                 return implode("\n", $textParts);
             }
+            
+            // Parts exist but no text - log what's in there
+            error_log("Parts exist but no text found. Parts: " . json_encode($candidate['content']['parts']));
         }
         
-        // Content exists but is empty (STOP with no text)
-        if ($finishReason === 'STOP' && isset($candidate['content'])) {
-            return "I processed your request but couldn't generate a response. Please try rephrasing your question.";
+        // Content exists but has no parts or empty parts (common with grounding)
+        // This happens when model does a search but doesn't generate text
+        if ($finishReason === 'STOP') {
+            // Check if we have grounding metadata - search was done but no response generated
+            if ($hasSearchResults) {
+                error_log("STOP with search but no text. Searches: " . json_encode($this->lastResponseMetadata['searchQueries']));
+                return "I searched for information but couldn't formulate a response. Please try rephrasing your question or be more specific.";
+            }
+            
+            error_log("STOP with empty content, no search. Candidate: " . json_encode($candidate));
+            return "I couldn't generate a response for that question. Try asking something more specific about music!";
         }
         
-        // Fallback
-        error_log("Unhandled response structure: " . json_encode($candidate));
+        // Check if content is completely missing
+        if (!isset($candidate['content'])) {
+            error_log("No content field in candidate at all");
+            return "The AI didn't generate any content. Please try rephrasing your question.";
+        }
+        
+        // Fallback - log the full candidate for debugging
+        error_log("Unhandled response structure. FinishReason: {$finishReason}, Candidate: " . json_encode($candidate));
         return "I couldn't generate a response for that. Please try a different question.";
     }
     
