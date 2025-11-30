@@ -49,6 +49,10 @@
                 
                 <button type="submit" name="login" class="btn btn-primary"><?php _e('login_button'); ?></button>
             </form>
+
+            <p class="auth-switch">
+                <?php _e('forgot_password'); ?> <a href="?page=forgot_password"><?php _e('click_here'); ?></a>
+            </p>
             
             <p class="auth-switch">
                 <?php _e('no_account'); ?> <a href="?page=register"><?php _e('register_here'); ?></a>

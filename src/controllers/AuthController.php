@@ -4,6 +4,15 @@
  require_once __dir__ . '/../models/User.php';
  require_once __dir__ . '/../../config/dbConnection.php';
 
+ // Include PHPMailer
+ require_once __DIR__ . '/../../lib/PHPMailer-master/src/PHPMailer.php';
+ require_once __DIR__ . '/../../lib/PHPMailer-master/src/SMTP.php';
+ require_once __DIR__ . '/../../lib/PHPMailer-master/src/Exception.php';
+
+ use PHPMailer\PHPMailer\PHPMailer;
+ use PHPMailer\PHPMailer\SMTP;
+ use PHPMailer\PHPMailer\Exception;
+
  class AuthController {
 
     private $userModel;
@@ -163,6 +172,36 @@
         return $this->errors;
     }
 
+    /**
+     * Validate password meets requirements
+     * @param string $password
+     * @param string $confirmPassword
+     * @return bool
+     */
+    private function validatePassword($password, $confirmPassword) {
+        if ($password !== $confirmPassword) {
+            $this->errors[] = 'Passwords do not match.';
+            return false;
+        }
+
+        if (strlen($password) < 6) {
+            $this->errors[] = 'Password must be at least 6 characters.';
+            return false;
+        }
+        
+        if (!preg_match('/[A-Z]/', $password)) {
+            $this->errors[] = 'Password must contain at least one uppercase letter.';
+            return false;
+        }
+        
+        if (!preg_match('/[!@#$%^&*(),.?":{}|<>]/', $password)) {
+            $this->errors[] = 'Password must contain at least one special character.';
+            return false;
+        }
+
+        return true;
+    }
+
     public function changePassword($userId, $currentPassword, $newPassword, $confirmPassword) {
         $this->errors = [];
 
@@ -177,23 +216,195 @@
             return false;
         }
 
-        if ($newPassword !== $confirmPassword) {
-            $this->errors[] = 'New password and confirmation do not match.';
-            return false;
-        }
-
-        if (strlen($newPassword) < 6) {
-            $this->errors[] = 'New password must be at least 6 characters.';
-            return false;
-        } elseif (!preg_match('/[A-Z]/', $newPassword)) {
-            $this->errors[] = 'New password must contain at least one uppercase letter.';
-            return false;
-        } elseif (!preg_match('/[!@#$%^&*(),.?":{}|<>]/', $newPassword)) {
-            $this->errors[] = 'New password must contain at least one special character.';
+        if (!$this->validatePassword($newPassword, $confirmPassword)) {
             return false;
         }
 
         return $this->userModel->updatePassword($userId, $newPassword);
+    }
+
+    /**
+     * Request password reset - sends email with reset link
+     */
+    public function requestPasswordReset($email) {
+        $this->errors = [];
+        
+        // Validate email
+        if (empty($email)) {
+            $this->errors[] = 'Email is required.';
+            return false;
+        }
+        
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->errors[] = 'Invalid email format.';
+            return false;
+        }
+        
+        // Check if email exists
+        $user = $this->userModel->findByEmail($email);
+        if (!$user) {
+            // Don't reveal if email exists - security best practice
+            // But still return true to show "check your email" message
+            return true;
+        }
+        
+        // Generate secure token
+        $mailConfig = require __DIR__ . '/../../config/mail.php';
+        $token = bin2hex(random_bytes(32));
+        $expiresAt = date('Y-m-d H:i:s', time() + $mailConfig['reset_token_expiry']);
+        
+        // Store token in database
+        $pdo = getDB();
+        
+        // Delete any existing tokens for this email
+        $stmt = $pdo->prepare("DELETE FROM password_resets_token WHERE email = ?");
+        $stmt->execute([$email]);
+        
+        // Insert new token
+        $stmt = $pdo->prepare("INSERT INTO password_resets_token (email, token, expires_at) VALUES (?, ?, ?)");
+        $stmt->execute([$email, $token, $expiresAt]);
+        
+        // Send email
+        return $this->sendPasswordResetEmail($email, $user['username'], $token);
+    }
+    
+    /**
+     * Send password reset email using PHPMailer
+     */
+    private function sendPasswordResetEmail($email, $username, $token) {
+        $mailConfig = require __DIR__ . '/../../config/mail.php';
+        
+        $mail = new PHPMailer(true);
+        
+        try {
+            // Server settings
+            $mail->isSMTP();
+            $mail->Host = $mailConfig['smtp_host'];
+            $mail->SMTPAuth = $mailConfig['smtp_auth'];
+            $mail->Username = $mailConfig['smtp_username'];
+            $mail->Password = $mailConfig['smtp_password'];
+            $mail->SMTPSecure = $mailConfig['smtp_secure'];
+            $mail->Port = $mailConfig['smtp_port'];
+            
+            // Recipients
+            $mail->setFrom($mailConfig['from_email'], $mailConfig['from_name']);
+            $mail->addAddress($email, $username);
+            
+            // Content
+            $resetLink = $mailConfig['site_url'] . '/index.php?page=reset_password&token=' . $token;
+            
+            $mail->isHTML(true);
+            $mail->Subject = 'Password Reset Request - ' . $mailConfig['from_name'];
+            $mail->Body = $this->getPasswordResetEmailTemplate($username, $resetLink);
+            $mail->AltBody = "Hi $username,\n\nYou requested a password reset. Click this link to reset your password:\n$resetLink\n\nThis link expires in 1 hour.\n\nIf you didn't request this, ignore this email.";
+            
+            $mail->send();
+            return true;
+            
+        } catch (Exception $e) {
+            $this->errors[] = 'Failed to send email. Please try again later.';
+            // Log the error for debugging (don't show to user)
+            error_log('PHPMailer Error: ' . $mail->ErrorInfo);
+            return false;
+        }
+    }
+    
+    /**
+     * Get HTML email template for password reset
+     */
+    private function getPasswordResetEmailTemplate($username, $resetLink) {
+        return '
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <style>
+                body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+                .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+                .header { background: #21808d; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
+                .content { background: #f9f9f9; padding: 30px; border-radius: 0 0 8px 8px; }
+                .button { display: inline-block; background: #21808d; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; margin: 20px 0; }
+                .footer { text-align: center; margin-top: 20px; color: #666; font-size: 12px; }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="header">
+                    <h1>Password Reset</h1>
+                </div>
+                <div class="content">
+                    <p>Hi <strong>' . htmlspecialchars($username) . '</strong>,</p>
+                    <p>You requested a password reset for your account. Click the button below to set a new password:</p>
+                    <p style="text-align: center;">
+                        <a href="' . htmlspecialchars($resetLink) . '" class="button" style="color: white;">Reset Password</a>
+                    </p>
+                    <p>Or copy and paste this link into your browser:</p>
+                    <p style="word-break: break-all; background: #eee; padding: 10px; border-radius: 4px;">' . htmlspecialchars($resetLink) . '</p>
+                    <p><strong>This link will expire in 1 hour.</strong></p>
+                    <p>If you didn\'t request this password reset, you can safely ignore this email.</p>
+                </div>
+                <div class="footer">
+                    <p>This is an automated message. Please do not reply.</p>
+                </div>
+            </div>
+        </body>
+        </html>';
+    }
+    
+    /**
+     * Validate password reset token
+     */
+    public function validateResetToken($token) {
+        if (empty($token)) {
+            return false;
+        }
+        
+        $pdo = getDB();
+        $stmt = $pdo->prepare("
+            SELECT * FROM password_resets_token 
+            WHERE token = ? AND expires_at > NOW() AND used = 0
+        ");
+        $stmt->execute([$token]);
+        
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+    
+    /**
+     * Reset password using token
+     */
+    public function resetPassword($token, $newPassword, $confirmPassword) {
+        $this->errors = [];
+        
+        // Validate token
+        $resetRequest = $this->validateResetToken($token);
+        if (!$resetRequest) {
+            $this->errors[] = 'Invalid or expired reset link. Please request a new one.';
+            return false;
+        }
+        
+        // Validate password using shared method
+        if (!$this->validatePassword($newPassword, $confirmPassword)) {
+            return false;
+        }
+        
+        // Get user by email
+        $user = $this->userModel->findByEmail($resetRequest['email']);
+        if (!$user) {
+            $this->errors[] = 'User not found.';
+            return false;
+        }
+        
+        // Update password
+        if (!$this->userModel->updatePassword($user['id'], $newPassword)) {
+            $this->errors[] = 'Failed to update password. Please try again.';
+            return false;
+        }
+        
+        // Mark token as used
+        $pdo = getDB();
+        $stmt = $pdo->prepare("UPDATE password_resets_token SET used = 1 WHERE token = ?");
+        $stmt->execute([$token]);
+        
+        return true;
     }
 
  }
