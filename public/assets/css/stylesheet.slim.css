@@ -269,7 +269,7 @@ body{margin:0;height:100vh}
 .admin-header{display:flex;justify-content:space-between;align-items:center;padding:var(--space-20) var(--space-24);background:var(--color-surface);border-radius:var(--radius-lg);border:1px solid var(--color-border);margin-bottom:var(--space-20);box-shadow:var(--shadow-sm)}
 .admin-header-left{display:flex;align-items:center;gap:var(--space-12)}
 .admin-header h1{margin:0;font-size:24px;color:var(--color-primary)}
-.admin-badge{background:var(--color-charcoal-800);color:#fff;padding:vsar(--space-4) var(--space-12);border-radius:var(--radius-full);font-size:12px;font-weight:600}
+.admin-badge{background:var(--color-charcoal-800);color:#fff;padding:var(--space-4) var(--space-12);border-radius:var(--radius-full);font-size:12px;font-weight:600}
 .admin-header-right{display:flex;align-items:center;gap:var(--space-12)}
 .admin-header-right span{color:var(--color-text-secondary)}
 .admin-header-right .btn{background:transparent;color:var(--color-primary)}

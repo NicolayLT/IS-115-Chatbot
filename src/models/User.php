@@ -88,10 +88,6 @@ class User {
         return $stmt->fetch();
     }
 
-
-    // Legge til findById metode hvis det trengs
-
-
     /**
      * Verify password against stored hash
      * 
@@ -123,18 +119,6 @@ class User {
     {
         return $this->findByEmail($email) !== false;
 
-    }
-
-    /**
-     * Update last login timestamp
-     * 
-     * @param int $userId
-     * @return bool
-     */
-    public function updateLastLogin($userId)
-    {
-        $stmt = $this->db->prepare("UPDATE users set updated_at = NOW() where id = :id");
-        return $stmt->execute([':id' => $userId]);
     }
 
     public function updatePassword($userId, $newPassword)
