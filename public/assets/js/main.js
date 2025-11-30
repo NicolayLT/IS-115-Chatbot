@@ -199,16 +199,14 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Attach AJAX handler to chat form
-    const chatForm = document.getElementById('chat-form');
+    const chatForm = document.querySelector('.input-area form');
     if (chatForm) {
         console.log('Chat form found, attaching event listener');
         
         chatForm.addEventListener('submit', function(e) {
             console.log('Form submit event triggered');
-            e.preventDefault();
-            e.stopPropagation();
-            sendMessage(this);
-        });
+            sendMessage(e);
+        }, true);
         
         // Handle Enter key in textarea
         const textarea = chatForm.querySelector('textarea[name="message"]');
@@ -218,7 +216,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
                     console.log('Enter key pressed, triggering submit');
-                    sendMessage(chatForm);
+                    const submitEvent = new Event('submit', { 
+                        bubbles: true, 
+                        cancelable: true 
+                    });
+                    chatForm.dispatchEvent(submitEvent);
                 }
             });
         }
@@ -228,7 +230,12 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Handle message sending via AJAX
-function sendMessage(form) {
+function sendMessage(event) {
+    console.log('sendMessage called');
+    event.preventDefault();
+    event.stopPropagation();
+    
+    const form = event.target;
     const textarea = form.querySelector('textarea[name="message"]');
     const userMessage = textarea.value.trim();
     
@@ -289,24 +296,8 @@ function sendMessage(form) {
             if (data.success && data.formatted_response) {
                 const aiMessageDiv = document.createElement('div');
                 aiMessageDiv.className = 'message assistant';
-                
-                let metadataHtml = '';
-                if (data.metadata) {
-                    metadataHtml = createMetadataHtml(data.metadata);
-                }
-                
-                aiMessageDiv.innerHTML = `<div class="message-content">${data.formatted_response}</div>${metadataHtml}`;
+                aiMessageDiv.innerHTML = `<div class="message-content">${data.formatted_response}</div>`;
                 messagesContainer.appendChild(aiMessageDiv);
-                
-                const toggle = aiMessageDiv.querySelector('.metadata-toggle');
-                if (toggle) {
-                    toggle.addEventListener('click', function() {
-                        this.classList.toggle('expanded');
-                        const content = this.nextElementSibling;
-                        content.classList.toggle('show');
-                    });
-                }
-                
                 scrollToBottom(messagesContainer);
                 console.log('AI message added successfully');
             } else {
@@ -354,6 +345,8 @@ function savePreferences() {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
+            // Apply theme immediately
+            applyTheme(theme);
             closeUserSettings();
             // Show toast notification above input area
             const inputArea = document.querySelector('.input-area');
@@ -369,6 +362,12 @@ function savePreferences() {
     .catch(error => {
         alert('Error: ' + error.message);
     });
+}
+
+// Apply theme to body
+function applyTheme(theme) {
+    document.body.classList.remove('light-mode', 'dark-mode');
+    document.body.classList.add(theme === 'dark' ? 'dark-mode' : 'light-mode');
 }
 
 // Show notification toast

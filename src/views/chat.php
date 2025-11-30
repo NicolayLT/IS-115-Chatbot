@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="assets/css/stylesheet.slim.css">
 </head>
 
-<body>
+<body class="<?php echo ($_SESSION['theme_preference'] ?? 'light') === 'dark' ? 'dark-mode' : 'light-mode'; ?>">
 <?php require_once __DIR__ . '/../../config/responseFormat.php'; ?>
     <div class="container">
         <!-- Sidebar -->
@@ -215,7 +215,7 @@
 
             <!-- Input Area -->
             <div class="input-area">
-                <form method="POST" action="javascript:void(0);" id="chat-form">
+                <form method="POST" action="#" id="chat-form">
                     <div class="input-container">
                         <textarea 
                             name="message" 
