@@ -91,6 +91,8 @@
         $_SESSION['username'] = $user['username'];
         $_SESSION['email'] = $user['email'];
         $_SESSION['role'] = $user['role'] ?? 'user';
+        $_SESSION['language_preference'] = $user['language_preference'] ?? 'ENG';
+        $_SESSION['theme_preference'] = $user['theme_preference'] ?? 'light';
         $_SESSION['logged_in'] = true;
 
         if (!isset($_SESSION['chat'])) {

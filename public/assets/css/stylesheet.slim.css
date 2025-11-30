@@ -302,3 +302,7 @@ body{margin:0;height:100vh}
   .admin-header-left,.admin-header-right{flex-direction:column}
   .admin-stats{grid-template-columns:1fr}
 }
+
+/* Notification Toast */
+.notification-toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--color-primary);color:var(--color-btn-primary-text);padding:var(--space-12) var(--space-24);border-radius:var(--radius-base);font-weight:500;box-shadow:var(--shadow-md);opacity:0;transition:all 0.3s ease;z-index:10000}
+.notification-toast.show{transform:translateX(-50%) translateY(0);opacity:1}
