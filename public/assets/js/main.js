@@ -94,7 +94,7 @@ function closeUserSettings() {
         const button = document.querySelector('.change-password-btn');
         if (form && button) {
             form.style.display = 'none';
-            button.textContent = 'Change Password';
+            button.textContent = __('change_password');
             // Clear form fields
             form.querySelectorAll('input').forEach(input => input.value = '');
         }
@@ -156,6 +156,11 @@ window.addEventListener('keydown', function(event) {
     }
 });
 
+// Helper function to get translation
+function __(key) {
+    return (window.i18n && window.i18n[key]) || key;
+}
+
 // Toggle password change form
 function togglePasswordChange() {
     const form = document.getElementById('password-change-form');
@@ -163,10 +168,10 @@ function togglePasswordChange() {
     
     if (form.style.display === 'none') {
         form.style.display = 'block';
-        button.textContent = 'Hide Password';
+        button.textContent = __('hide_password');
     } else {
         form.style.display = 'none';
-        button.textContent = 'Change Password';
+        button.textContent = __('change_password');
         // Clear form fields
         form.querySelectorAll('input').forEach(input => input.value = '');
     }
@@ -370,16 +375,10 @@ function savePreferences() {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            // Apply theme immediately
-            applyTheme(theme);
-            closeUserSettings();
-            // Show toast notification above input area
-            const inputArea = document.querySelector('.input-area');
-            const toast = document.createElement('div');
-            toast.textContent = 'Settings saved!';
-            toast.style.cssText = 'background:#21808d;color:#fff;padding:14px 28px;border-radius:8px;font-weight:500;font-size:14px;text-align:center;margin:0 auto 16px auto;width:fit-content;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
-            inputArea.parentNode.insertBefore(toast, inputArea);
-            setTimeout(() => toast.remove(), 2500);
+            // Store flag to show notification after reload
+            sessionStorage.setItem('preferencesUpdated', 'true');
+            // Reload page to apply language/theme changes
+            location.reload();
         } else {
             alert('Error saving preferences: ' + (data.error || 'Unknown error'));
         }
@@ -389,11 +388,24 @@ function savePreferences() {
     });
 }
 
-// Apply theme to body
-function applyTheme(theme) {
-    document.body.classList.remove('light-mode', 'dark-mode');
-    document.body.classList.add(theme === 'dark' ? 'dark-mode' : 'light-mode');
-}
+// Check for preferences update notification on page load
+document.addEventListener('DOMContentLoaded', function() {
+    if (sessionStorage.getItem('preferencesUpdated') === 'true') {
+        sessionStorage.removeItem('preferencesUpdated');
+        // Get translated message
+        const message = __('preferences_saved');
+        // Show toast notification
+        const toast = document.createElement('div');
+        toast.textContent = message;
+        toast.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#21808d;color:#fff;padding:14px 28px;border-radius:8px;font-weight:500;font-size:14px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.15);z-index:10000;';
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.5s';
+            setTimeout(() => toast.remove(), 500);
+        }, 3000);
+    }
+});
 
 // Show notification toast
 function showNotification(message) {

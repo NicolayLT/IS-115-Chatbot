@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS user_sessions (
 -- Note: In production, each user should have a unique password
 INSERT INTO users (username, email, password, role, language_preference, theme_preference) VALUES
 -- First admin user
-('admin', 'admin@musicbot.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'ENG', 'dark'),
+('admin', 'admin@nextfm.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'ENG', 'dark'),
 -- Regular users (51)
 ('john_doe', 'john.doe@email.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'user', 'ENG', 'light'),
 ('jane_smith', 'jane.smith@email.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'user', 'NO', 'dark'),

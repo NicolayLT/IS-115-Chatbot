@@ -1,17 +1,18 @@
 <!-- Login page view -->
+<?php require_once __DIR__ . '/../../config/lang.php'; loadLanguage(); ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?php echo getHtmlLang(); ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Music bot</title>
+    <title><?php _e('login'); ?> - <?php _e('app_name'); ?></title>
     <link rel="stylesheet" href="assets/css/stylesheet.slim.css">
 </head>
 <body class="auth-page">
     <div class="auth-container">
         <div class="auth-box">
-            <h1>Music bot</h1>
-            <h2>Login</h2>
+            <h1><?php _e('app_name'); ?></h1>
+            <h2><?php _e('login_title'); ?></h2>
 
             <?php if (!empty($errors)): ?>
                 <div class="error-messages">
@@ -23,12 +24,12 @@
 
             <form method="post" action="" class="auth-form">
                 <div class="form-group">
-                    <label for="username">Username or email</label>
+                    <label for="username"><?php _e('username_or_email'); ?></label>
                     <input 
                         type="text" 
                         id="username" 
                         name="username" 
-                        placeholder="Enter your username or email"
+                        placeholder="<?php _e('username_or_email_placeholder'); ?>"
                         value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username']) : ''; ?>"
                         required 
                         autofocus
@@ -36,21 +37,21 @@
                 </div>
                 
                 <div class="form-group">
-                    <label for="password">Password</label>
+                    <label for="password"><?php _e('password'); ?></label>
                     <input 
                         type="password" 
                         id="password" 
                         name="password" 
-                        placeholder="Enter your password"
+                        placeholder="<?php _e('password_placeholder'); ?>"
                         required
                     >
                 </div>
                 
-                <button type="submit" name="login" class="btn btn-primary">Login</button>
+                <button type="submit" name="login" class="btn btn-primary"><?php _e('login_button'); ?></button>
             </form>
             
             <p class="auth-switch">
-                Don't have an account? <a href="?page=register">Register here</a>
+                <?php _e('no_account'); ?> <a href="?page=register"><?php _e('register_here'); ?></a>
             </p>
         </div>
     </div>
