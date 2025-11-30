@@ -1,5 +1,6 @@
 <?php
-// User model
+// Handles user database operations: CRUD, authentication, and preferences
+
 class User {
     private $db;
 
@@ -8,14 +9,7 @@ class User {
         $this->db = getDB();
     }
 
-/**
- * Create a new user account
- * 
- * @param string $username
- * @param string $email
- * @param string $password (plain text - will be hashed)
- * @return int|false User ID on success, false on failure
- */
+    // Create a new user with hashed password
     public function create($username, $email, $password)
     {
         try {
@@ -49,11 +43,7 @@ class User {
         }
     }
     
-    /**
-     * Find user by ID
-     * @param int $id
-     * @return array|false
-     */
+    // Find user by their ID
     public function findById($id)
     {
         $stmt = $this->db->prepare("SELECT * FROM users WHERE id = :id");
@@ -61,11 +51,7 @@ class User {
         return $stmt->fetch();
     }
 
-    /**
-     * Find user by username
-     * @param string $username
-     * @return array|false
-     */
+    // Find user by username
     public function findByUsername($username)
     {
         $stmt = $this->db->prepare("SELECT * FROM users where username = :username");
@@ -75,11 +61,7 @@ class User {
     }
 
 
-    /**
-     * Find user by email
-     * @param string $email
-     * @return array|false
-     */
+    // Find user by email address
     public function findByEmail($email)
     {
         $stmt = $this->db->prepare("SELECT * FROM users where email = :email");
@@ -88,39 +70,26 @@ class User {
         return $stmt->fetch();
     }
 
-    /**
-     * Verify password against stored hash
-     * 
-     * @param string $password (plain text)
-     * @param string $hash (stored hash)
-     * @return bool
-     */
+    // Verify plain text password against stored hash
     public function verifyPassword($password, $hash)
     {
         return password_verify($password, $hash);
     }
     
-    /**
-     * Check if username exists
-     * @param string $username
-     * @return bool
-     */
+    // Check if username is already taken
     public function usernameExists($username)
     {
         return $this->findByUsername($username) !== false;
     }
     
-    /**
-     * Check if email exists
-     * @param string $email
-     * @return bool
-     */
+    // Check if email is already registered
     public function emailExists($email)
     {
         return $this->findByEmail($email) !== false;
 
     }
 
+    // Update user password with new hash
     public function updatePassword($userId, $newPassword)
     {
         $hashedPassword = password_hash($newPassword, PASSWORD_BCRYPT);
@@ -131,13 +100,7 @@ class User {
         ]);
     }
 
-    /**
-     * Update user preferences
-     * @param int $userId
-     * @param string $language ('NO' or 'ENG')
-     * @param string $theme ('light' or 'dark')
-     * @return bool
-     */
+    // Update user language and theme preferences
     public function updatePreferences($userId, $language, $theme)
     {
         $stmt = $this->db->prepare("UPDATE users SET language_preference = :language, theme_preference = :theme WHERE id = :id");
@@ -148,13 +111,7 @@ class User {
         ]);
     }
 
-    /**
-     * Get all users with optional role filter and pagination
-     * @param string $roleFilter 'all', 'admin', or 'user'
-     * @param int $limit Number of users per page
-     * @param int $offset Starting position
-     * @return array
-     */
+    // Get all users with optional role filter and pagination
     public function getAllUsers($roleFilter = 'all', $limit = 50, $offset = 0)
     {
         $whereClause = '';
@@ -178,20 +135,14 @@ class User {
         return $stmt->fetchAll();
     }
 
-    /**
-     * Get total number of users
-     * @return int
-     */
+    // Get total count of regular users
     public function getTotalUsers()
     {
         $stmt = $this->db->query("SELECT COUNT(*) as total FROM users WHERE role = 'user'");
         return (int) $stmt->fetch()['total'];
     }
 
-    /**
-     * Get the admin user
-     * @return array|false
-     */
+    // Get the admin user record
     public function getAdmin()
     {
         $stmt = $this->db->prepare("SELECT id, username, email, created_at, updated_at FROM users WHERE role = 'admin'");
@@ -199,12 +150,7 @@ class User {
         return $stmt->fetch();
     }
 
-    /**
-     * Get regular users with their message count, with pagination
-     * @param int $limit Number of users per page
-     * @param int $offset Starting position
-     * @return array
-     */
+    // Get regular users with their message counts (paginated)
     public function getRegularUsersWithMessageCount($limit = 50, $offset = 0)
     {
         $query = "

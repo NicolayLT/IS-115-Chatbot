@@ -1,4 +1,5 @@
-<?php 
+<?php
+// Handles chat session and message database operations
 
 class ChatSession {
     private $db;
@@ -7,25 +8,14 @@ class ChatSession {
         $this->db = getDB();
     }
 
-    /**
-     * Creates a new chat session for a user.
-     * @param int $userID
-     * @param string $title
-     * @return int The ID of the newly created chat session.
-     */
+    // Create a new chat session for a user
     public function createSession($userID, $title = "New Chat") {
         $stmt = $this->db->prepare("INSERT INTO chat_sessions (user_id, title) VALUES (?, ?)");
         $stmt->execute([$userID, $title]);
         return $this->db->lastInsertId();
     }
 
-    /**
-     * Adds a message to a specific chat session.
-     * @param int $sessionId
-     * @param string $role ('user' or 'assistant')
-     * @param string $message
-     * @return int The ID of the newly added message.
-     */
+    // Add a message to a chat session
     public function addMessage($sessionId, $role, $message) {
         $stmt = $this->db->prepare("
         INSERT INTO chat_messages (session_id, role, message)
@@ -40,12 +30,7 @@ class ChatSession {
         return $this->db->lastInsertId();
     }
 
-    /**
-     * Retrieves all chat sessions for a specific user.
-     * Adds a preview column for the first user message.
-     * @param int $userID
-     * @return array An array of chat sessions with their details and first user message preview.
-     */
+    // Get all chat sessions for a user with message preview
     public function getUserSessions($userID) {
         $stmt = $this->db->prepare("
         SELECT cs.*,
@@ -60,22 +45,14 @@ class ChatSession {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Retrieves a specific chat session by its ID.
-     * @param int $sessionId
-     * @return array|null The chat session details or null if not found.
-     */
+    // Get a specific chat session by ID
     public function getSessionById($sessionId) {
         $stmt = $this->db->prepare("SELECT * FROM chat_sessions WHERE id = ?");
         $stmt->execute([$sessionId]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Retrieves all messages for a specific chat session.
-     * @param int $sessionId
-     * @return array An array of messages with their roles and timestamps.
-     */
+    // Get all messages for a chat session
     public function getMessagesBySession($sessionId) {
         $stmt = $this->db->prepare("
         SELECT role, message, created_at 
@@ -86,53 +63,34 @@ class ChatSession {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Deletes a chat session by its ID.
-     * @param int $sessionID
-     * @return bool True on success, false on failure.
-     */
+    // Delete a chat session and its messages
     public function deleteSession($sessionID) {
         $stmt = $this->db->prepare("
         DELETE FROM chat_sessions WHERE id = ?");
         return $stmt->execute([$sessionID]);
     }
 
-    /**
-     * Updates the title of a chat session.
-     * @param int $sessionId
-     * @param string $newTitle
-     * @return bool True on success, false on failure.
-     */
+    // Update the title of a chat session
     public function updateTitle($sessionId, $newTitle) {
         $stmt = $this->db->prepare("
         UPDATE chat_sessions SET title = ? WHERE id = ?");
         return $stmt->execute([$newTitle, $sessionId]);
     }
 
-    /**
-     * Gets the count of messages in a session.
-     * @param int $sessionId
-     * @return int Message count.
-     */
+    // Get total message count for a session
     public function getMessageCount($sessionId) {
         $stmt = $this->db->prepare("SELECT COUNT(*) FROM chat_messages WHERE session_id = ?");
         $stmt->execute([$sessionId]);
         return (int) $stmt->fetchColumn();
     }
 
-    /**
-     * Gets the total number of chat sessions.
-     * @return int Total number of chat sessions.
-     */
+    // Get total number of chat sessions (excluding admin)
     public function getTotalSessions() {
         $stmt = $this->db->query("SELECT COUNT(*) as total FROM chat_sessions WHERE user_id != 1");
         return $stmt->fetch()['total'];
     }
 
-    /**
-     * Gets the total number of chat messages.
-     * @return int Total number of chat messages.
-     */
+    // Get total number of user messages
     public function getTotalMessages() {
         $stmt = $this->db->query("SELECT COUNT(*) as total FROM chat_messages WHERE role = 'user'");
         return $stmt->fetch()['total'];

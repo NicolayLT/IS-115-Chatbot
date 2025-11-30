@@ -1,4 +1,6 @@
 <?php
+// Manages chat sessions and message storage for users
+
 require_once __DIR__ . '/../../config/dbConnection.php';
 require_once __DIR__ . '/../../config/lang.php';
 require_once __DIR__ . '/../models/ChatSession.php';
@@ -10,6 +12,7 @@ class ChatController {
         $this->chatSession = new ChatSession();
     }
 
+    // Get chat history from current session or memory
     public function getChatHistory() {
         if (isset($_SESSION['current_session_id']) && $_SESSION['current_session_id']) {
             $messages = $this->chatSession->getMessagesBySession($_SESSION['current_session_id']);
@@ -19,6 +22,7 @@ class ChatController {
         return $_SESSION['chat'] ?? [];
     }
     
+    // Add a message to the session chat array
     public function addMessage($role, $message) {
         if (!isset($_SESSION['chat'])) {
             $_SESSION['chat'] = [];
@@ -26,9 +30,7 @@ class ChatController {
         $_SESSION['chat'][] = ['role' => $role, 'message' => $message];
     }
         
-    /**
-     * Get all chat sessions for current user
-     */
+    // Get all chat sessions for current user
     public function getUserSessions() {
         if (!isset($_SESSION['user_id'])) {
             return [];
@@ -36,9 +38,7 @@ class ChatController {
         return $this->chatSession->getUserSessions($_SESSION['user_id']);
     }
     
-    /**
-     * Create new chat session
-     */
+    // Create a new chat session for current user
     public function createNewSession() {
         if (!isset($_SESSION['user_id'])) {
             return null;
@@ -52,16 +52,12 @@ class ChatController {
         return $this->chatSession->createSession($_SESSION['user_id'], __('def_chat_title'));
     }
     
-    /**
-     * Load messages from a session
-     */
+    // Load all messages from a specific session
     public function loadSessionMessages($sessionId) {
         return $this->chatSession->getMessagesBySession($sessionId);
     }
     
-    /**
-     * Save current chat to database
-     */
+    // Persist current session messages to database
     public function saveCurrentChat($sessionId) {
         if (!isset($_SESSION['chat']) || empty($_SESSION['chat'])) {
             return;
@@ -87,9 +83,7 @@ class ChatController {
         }
     }
     
-    /**
-     * Switch to a different session
-     */
+    // Switch to a different chat session
     public function switchToSession($sessionId) {
         $_SESSION['chat'] = [];
         $_SESSION['current_session_id'] = $sessionId;
@@ -100,9 +94,7 @@ class ChatController {
         }
     }
     
-    /**
-     * Delete a chat session and all its messages
-     */
+    // Delete a chat session and its messages
     public function deleteSession($sessionId) {
         if (!isset($_SESSION['user_id'])) {
             return false;
@@ -117,9 +109,7 @@ class ChatController {
         return $this->chatSession->deleteSession($sessionId);
     }
     
-    /**
-     * Update a chat session title
-     */
+    // Rename a chat session
     public function updateSessionTitle($sessionId, $newTitle) {
         if (!isset($_SESSION['user_id'])) {
             return false;

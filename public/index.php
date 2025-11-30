@@ -1,4 +1,5 @@
 <?php
+// Main entry point - handles routing, authentication, and page rendering
 
 session_start();
 
@@ -9,24 +10,24 @@ require_once __DIR__ . '/../src/models/User.php';
 require_once __DIR__ . '/../src/models/ChatSession.php';
 require_once __DIR__ . '/../config/dbConnection.php';
 
-// Initialize AuthController and error array
+// Initialize controllers
 $authController = new AuthController();
 $chatController = new ChatController();
 $aiController = new AIController();
 
 $errors = [];
 
-// Handle logout
+// Handle logout request
 if (isset($_GET['logout'])) {
     $authController->logout();
     header('Location: index.php?page=login');
     exit;
 }
 
-// Determine which page to show
+// Determine which page to display
 $page = isset($_GET['page']) ? $_GET['page'] : 'login';
 
-// Handles registration
+// Handle registration form submission
 if ($page === 'register' && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
     if ($authController->register($_POST)) {
         header('Location: index.php?page=login');
@@ -36,7 +37,7 @@ if ($page === 'register' && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POS
     }
 }
 
-// Handles login
+// Handle login form submission
 if ($page === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     if ($authController->login($_POST['username'], $_POST['password'])) {
         header('location: index.php?page=chat');
@@ -46,7 +47,7 @@ if ($page === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['
     }
 }
 
-// Check if user is logged in
+// Redirect unauthenticated users to login/register
 if (!$authController->isLoggedIn()) {
     if ($page === 'register') {
         require_once __DIR__ . '/../src/views/register.php';

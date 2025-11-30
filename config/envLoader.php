@@ -1,5 +1,6 @@
 <?php
-// Simple .env file loader
+// Loads environment variables from .env file into $_ENV
+
 function loadEnv($path) {
     if (!file_exists($path)) {
         return;

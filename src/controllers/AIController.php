@@ -1,5 +1,5 @@
 <?php
-// filepath: c:\Users\willi\Documents\Repos\IS-115-Chatbot\src\controllers\AIController.php
+// Handles Gemini API communication with Google Search grounding and Last.fm music data
 
 class AIController {
     private $apiKey;
@@ -8,6 +8,7 @@ class AIController {
     private $musicController;
     private $lastResponseMetadata = null;
     
+    // Load API key from environment and initialize music controller
     public function __construct() {
         if (!isset($_ENV['GEMINI_API_KEY'])) {
             if (file_exists(__DIR__ . '/../../.env')) {
@@ -27,6 +28,7 @@ class AIController {
         }
     }
     
+    // Generate AI response with optional music context and search grounding
     public function getResponse($userMessage, $conversationHistory = []) {
         if (!$this->apiKey) {
             return "Error: AI service is currently unavailable.";
@@ -73,6 +75,7 @@ class AIController {
         return $this->callAPI($data);
     }
     
+    // Enforce 4-second delay between API calls
     private function checkRateLimit() {
         if (!isset($_SESSION['last_api_call'])) {
             $_SESSION['last_api_call'] = 0;
@@ -88,6 +91,7 @@ class AIController {
         return true;
     }
     
+    // Convert chat history to Gemini API format
     private function formatConversationHistory($history) {
         $formatted = [];
         
@@ -108,6 +112,7 @@ class AIController {
         return $formatted;
     }
     
+    // Send request to Gemini API via cURL
     private function callAPI($data) {
         $url = $this->apiEndpoint . '?key=' . $this->apiKey;
         $jsonData = json_encode($data);
@@ -145,6 +150,7 @@ class AIController {
         return $this->parseResponse($response);
     }
     
+    // Extract text and metadata from API response
     private function parseResponse($response) {
         // Log full response for debugging
         error_log("Gemini API Response: " . substr($response, 0, 2000));
@@ -269,9 +275,7 @@ class AIController {
         return $this->lastResponseMetadata;
     }
 
-    /**
-     * Detect music-related queries and fetch relevant data from Last.fm
-     */
+    // Detect music queries and fetch Last.fm data if relevant
     private function detectAndFetchMusicData($message) {
         $messageLower = strtolower($message);
         
@@ -344,9 +348,7 @@ class AIController {
         return !empty($musicData) ? $musicData : null;
     }
     
-    /**
-     * Extract song/artist names from user message
-     */
+    // Parse user message to extract song/artist names
     private function extractMusicInfo($message) {
         // Patterns to extract track and artist
         $patterns = [

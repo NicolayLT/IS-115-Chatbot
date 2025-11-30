@@ -1,9 +1,11 @@
 <?php
+// Integrates with Last.fm API to fetch track, artist, and recommendation data
 
 class MusicController {
     private $apiKey;
     private $baseUrl = "http://ws.audioscrobbler.com/2.0/";
     
+    // Load Last.fm API key from environment
     public function __construct() {
         if (!isset($_ENV['LASTFM_API_KEY'])) {
             if (file_exists(__DIR__ . '/../../.env')) {
@@ -14,9 +16,7 @@ class MusicController {
         $this->apiKey = $_ENV['LASTFM_API_KEY'] ?? null;
     }
     
-    /**
-     * Get detailed track information with autocorrect
-     */
+    // Fetch detailed info for a specific track
     public function getTrackInfo($track, $artist, $autocorrect = 1) {
         if (!$this->apiKey) {
             return null;
@@ -34,9 +34,7 @@ class MusicController {
         return $this->makeRequest($params);
     }
     
-    /**
-     * Get artist information with autocorrect
-     */
+    // Fetch detailed info for an artist
     public function getArtistInfo($artist, $autocorrect = 1) {
         if (!$this->apiKey) {
             return null;
@@ -53,9 +51,7 @@ class MusicController {
         return $this->makeRequest($params);
     }
     
-    /**
-     * Get similar tracks to a given track
-     */
+    // Get tracks similar to a given track
     public function getSimilarTracks($track, $artist, $limit = 5, $autocorrect = 1) {
         if (!$this->apiKey) {
             return null;
@@ -74,9 +70,7 @@ class MusicController {
         return $this->makeRequest($params);
     }
     
-    /**
-     * Get similar artists
-     */
+    // Get artists similar to a given artist
     public function getSimilarArtists($artist, $limit = 5, $autocorrect = 1) {
         if (!$this->apiKey) {
             return null;
@@ -94,9 +88,7 @@ class MusicController {
         return $this->makeRequest($params);
     }
     
-    /**
-     * Get top tracks by artist
-     */
+    // Get most popular tracks by an artist
     public function getArtistTopTracks($artist, $limit = 10, $autocorrect = 1) {
         if (!$this->apiKey) {
             return null;
@@ -114,9 +106,7 @@ class MusicController {
         return $this->makeRequest($params);
     }
     
-    /**
-     * Make HTTP request to Last.fm API
-     */
+    // Send HTTP request to Last.fm API
     private function makeRequest($params) {
         $url = $this->baseUrl . '?' . http_build_query($params);
         
@@ -152,9 +142,7 @@ class MusicController {
         return $data;
     }
     
-    /**
-     * Format track info for AI context
-     */
+    // Format track data as readable text for AI context
     public function formatTrackForAI($trackData) {
         if (!isset($trackData['track'])) {
             return null;
@@ -189,9 +177,7 @@ class MusicController {
         return $formatted;
     }
     
-    /**
-     * Format artist info for AI context
-     */
+    // Format artist data as readable text for AI context
     public function formatArtistForAI($artistData) {
         if (!isset($artistData['artist'])) {
             return null;

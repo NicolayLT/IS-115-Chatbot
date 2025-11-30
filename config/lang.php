@@ -1,18 +1,9 @@
 <?php
-/**
- * Language Helper
- * 
- * This file provides translation functionality for the application.
- * Include this file at the top of any page that needs translations.
- */
+// Translation helper functions for multi-language support
 
-// Global variable to hold translations
 $GLOBALS['translations'] = [];
 
-/**
- * Load the language file based on user preference
- * Call this after session_start() and before using __()
- */
+// Load language file based on user session preference
 function loadLanguage() {
     // Determine language from session, default to English
     $lang = $_SESSION['language_preference'] ?? 'ENG';
@@ -30,13 +21,7 @@ function loadLanguage() {
     }
 }
 
-/**
- * Translation function
- * 
- * @param string $key The translation key
- * @param array $replacements Optional array of replacements for placeholders
- * @return string The translated string, or the key if not found
- */
+// Get translated string by key, with optional placeholder replacements
 function __($key, $replacements = []) {
     // Get translation or return key if not found
     $text = $GLOBALS['translations'][$key] ?? $key;
@@ -49,30 +34,17 @@ function __($key, $replacements = []) {
     return $text;
 }
 
-/**
- * Echo translation (convenience function)
- * 
- * @param string $key The translation key
- * @param array $replacements Optional array of replacements
- */
+// Echo translated string directly
 function _e($key, $replacements = []) {
     echo __($key, $replacements);
 }
 
-/**
- * Get current language code
- * 
- * @return string 'ENG' or 'NO'
- */
+// Get current language code (ENG or NO)
 function getCurrentLanguage() {
     return $_SESSION['language_preference'] ?? 'ENG';
 }
 
-/**
- * Get HTML lang attribute value
- * 
- * @return string 'en' or 'no'
- */
+// Get HTML lang attribute value (en or no)
 function getHtmlLang() {
     $lang = $_SESSION['language_preference'] ?? 'ENG';
     return ($lang === 'NO') ? 'no' : 'en';

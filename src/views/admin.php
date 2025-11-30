@@ -1,4 +1,5 @@
 <?php
+// Admin panel view - displays user statistics and management
 require_once __DIR__ . '/../../config/lang.php'; loadLanguage();
 require_once __DIR__ . '/../../src/controllers/AuthController.php';
 $authController = new AuthController();
