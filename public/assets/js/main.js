@@ -361,7 +361,7 @@ function savePreferences() {
         if (data.success) {
             // Store flag to show notification after reload
             sessionStorage.setItem('preferencesUpdated', 'true');
-            // Reload page to apply language changes
+            // Reload page to apply language/theme changes
             location.reload();
         } else {
             alert('Error saving preferences: ' + (data.error || 'Unknown error'));
@@ -390,6 +390,12 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 3000);
     }
 });
+
+// Apply theme to body
+function applyTheme(theme) {
+    document.body.classList.remove('light-mode', 'dark-mode');
+    document.body.classList.add(theme === 'dark' ? 'dark-mode' : 'light-mode');
+}
 
 // Show notification toast
 function showNotification(message) {

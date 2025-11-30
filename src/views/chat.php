@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="assets/css/stylesheet.slim.css">
 </head>
 
-<body>
+<body class="<?php echo ($_SESSION['theme_preference'] ?? 'light') === 'dark' ? 'dark-mode' : 'light-mode'; ?>">
 <?php require_once __DIR__ . '/../../config/responseFormat.php'; ?>
     <div class="container">
         <!-- Sidebar -->
