@@ -233,9 +233,7 @@ require_once __DIR__ . '/../../config/dbConnection.php';
         return $this->userModel->updatePassword($userId, $newPassword);
     }
 
-    /**
-     * Request password reset - sends email with reset link
-     */
+    // Request password reset and send email with reset link
     public function requestPasswordReset($email) {
         $this->errors = [];
         
@@ -278,9 +276,7 @@ require_once __DIR__ . '/../../config/dbConnection.php';
         return $this->sendPasswordResetEmail($email, $user['username'], $token);
     }
     
-    /**
-     * Send password reset email using PHPMailer
-     */
+    // Send password reset email using PHPMailer
     private function sendPasswordResetEmail($email, $username, $token) {
         $mailConfig = require __DIR__ . '/../../config/mail.php';
         
@@ -319,9 +315,7 @@ require_once __DIR__ . '/../../config/dbConnection.php';
         }
     }
     
-    /**
-     * Get HTML email template for password reset
-     */
+    // Generate HTML email template for password reset
     private function getPasswordResetEmailTemplate($username, $resetLink) {
         return '
         <!DOCTYPE html>
@@ -360,9 +354,7 @@ require_once __DIR__ . '/../../config/dbConnection.php';
         </html>';
     }
     
-    /**
-     * Validate password reset token
-     */
+    // Check if password reset token is valid and not expired
     public function validateResetToken($token) {
         if (empty($token)) {
             return false;
@@ -378,9 +370,7 @@ require_once __DIR__ . '/../../config/dbConnection.php';
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
     
-    /**
-     * Reset password using token
-     */
+    // Reset password using valid token
     public function resetPassword($token, $newPassword, $confirmPassword) {
         $this->errors = [];
         
