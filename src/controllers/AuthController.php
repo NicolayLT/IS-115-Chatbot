@@ -109,7 +109,7 @@
     public function requireAdmin() {
         if (!$this->isAdmin()) {
             $_SESSION['access_error'] = 'Access denied. You do not have permission to view the admin panel.';
-            header('Location: index.php');
+            header('Location: /../../public/index.php');
             exit;
         }
     }
