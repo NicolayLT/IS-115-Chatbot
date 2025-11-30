@@ -1,11 +1,13 @@
 <?php
+// AJAX endpoint for saving user language and theme preferences
+
 session_start();
 header('Content-Type: application/json');
 
 require_once __DIR__ . '/../config/dbConnection.php';
 require_once __DIR__ . '/../src/models/User.php';
 
-// Check if user is logged in
+// Require authentication
 if (!isset($_SESSION['user_id'])) {
     echo json_encode(['success' => false, 'error' => 'Not logged in']);
     exit;

@@ -1,5 +1,5 @@
 <?php
-// AJAX endpoint for sending messages
+// AJAX endpoint for sending chat messages and receiving AI responses
 
 // Start output buffering to catch any unwanted output
 ob_start();
@@ -105,6 +105,7 @@ try {
     exit;
 }
 
+// Format AI response with markdown parsing
 function formatAIResponse($message) {
     require_once __DIR__ . '/../config/responseFormat.php';
     return formatAIMessage($message);

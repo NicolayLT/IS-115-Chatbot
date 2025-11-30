@@ -1,5 +1,6 @@
-<!-- register page view -->
-<?php require_once __DIR__ . '/../../config/lang.php'; loadLanguage(); ?>
+<?php
+// Register page view
+require_once __DIR__ . '/../../config/lang.php'; loadLanguage(); ?>
 <!DOCTYPE html>
 <html lang="<?php echo getHtmlLang(); ?>">
 <head>

@@ -1,21 +1,13 @@
 <?php
-// Configures database host, user, password, db name and characterset for PDO (php data object) connection
+// Database configuration and PDO connection helper
+
 define('DB_HOST', 'localhost');
 define('DB_USER', 'root');
 define('DB_PASS', '');
 define('DB_NAME', 'chatbot_db');
 define('DB_CHARSET', 'utf8mb4');
 
-/**
- * Establishes a database connection with PDO and returns an instance of the PDO object.
- *
- * ATTR_ERRMODE: Tells PDO to throw exceptions on errors.
- * ATTR_DEFAULT_FETCH_MODE: Sets the default fetch mode so queries return associative arrays.
- * ATTR_EMULATE_PREPARES: Disables PDO's emulated prepared statements, uses MYSQL native statements instead.
- * 
- * Catches any connection errors and terminates the script with an error message.
- * @return PDO
- */
+// Create and return a singleton PDO connection
 function getDB() {
     static $pdo = null;
 

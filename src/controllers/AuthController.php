@@ -1,8 +1,8 @@
 <?php
-// AuthController.php
+// Handles user authentication: login, registration, logout, and password management
 
- require_once __dir__ . '/../models/User.php';
- require_once __dir__ . '/../../config/dbConnection.php';
+require_once __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../../config/dbConnection.php';
 
  // Include PHPMailer
  require_once __DIR__ . '/../../lib/PHPMailer-master/src/PHPMailer.php';
@@ -22,10 +22,10 @@
         $this->userModel = new User();
     }
 
+    // Register a new user with validated data
     public function register($data) {
         $this->errors = [];
 
-        // Validate the input data
         if (!$this->validateRegistrationData($data)) {
             return false;
         }
@@ -48,9 +48,11 @@
         return true;
     }
 
+    // Authenticate user with username/email and password
     public function login($identifier, $password) {
         $this->errors = [];
 
+        // Try username first, then email
         $user = $this->userModel->findByUsername($identifier);
 
         if (!$user) {
@@ -72,6 +74,7 @@
         return true;
     }
 
+    // Destroy session and log out user
     public function logout() {
         $_SESSION = [];
 
@@ -82,10 +85,12 @@
         session_destroy();
     }
 
+    // Check if user is currently logged in
     public function isLoggedIn() {
         return isset($_SESSION['user_id']) && !empty($_SESSION['username']);
     }
 
+    // Get current user data from database
     public function getCurrentUser() {
         
         if (!$this->isLoggedIn()) {
@@ -95,6 +100,7 @@
         return $this->userModel->findById($_SESSION['user_id']);
     }
 
+    // Store user data in session after successful auth
     private function createSession($user) {
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['username'] = $user['username'];
@@ -114,6 +120,14 @@
         return $this->isLoggedIn() && isset($_SESSION['role']) && $_SESSION['role'] === 'admin';
     }
 
+    //Require login - redirects if not logged in
+    public function requireLogin() {
+        if (!$this->isLoggedIn()) {
+            $_SESSION['access_error'] = 'You must be logged in to access this page.';
+            header('Location: /../../public/index.php');
+            exit;
+        }
+    }
     // Require admin access - redirects if not admin
     public function requireAdmin() {
         if (!$this->isAdmin()) {
@@ -123,8 +137,9 @@
         }
     }
 
+    // Validate all registration form fields
     private function validateRegistrationData($data) {
-        // Validates username
+        // Username validation
         if (empty($data['username'])) {
             $this->errors[] = 'Username is required.';
         } elseif (strlen($data['username']) < 3) {
@@ -172,12 +187,7 @@
         return $this->errors;
     }
 
-    /**
-     * Validate password meets requirements
-     * @param string $password
-     * @param string $confirmPassword
-     * @return bool
-     */
+    // Validate password meets requirements: min 6 chars, uppercase, special char, and matches confirmation
     private function validatePassword($password, $confirmPassword) {
         if ($password !== $confirmPassword) {
             $this->errors[] = 'Passwords do not match.';

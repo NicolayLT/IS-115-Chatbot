@@ -1,8 +1,6 @@
 <?php
-/**
- * Simple Markdown to HTML converter
- * Handles basic formatting that Gemini typically uses
- */
+// Converts markdown-style AI responses to HTML
+
 function formatAIMessage($text) {
     // Trim leading/trailing whitespace
     $text = trim($text);

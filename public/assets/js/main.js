@@ -1,4 +1,6 @@
-//js 
+// Main client-side functionality: chat, settings modal, preferences, and UI interactions
+
+// Enable inline editing of chat session titles
 function editTitle(element) {
         const sessionId = element.getAttribute('data-session-id');
         const currentTitle = element.textContent.trim();
@@ -74,7 +76,7 @@ function editTitle(element) {
         });
 }
 
-// User Settings Modal
+// Open user settings modal
 function openUserSettings() {
     const modal = document.getElementById('userSettingsModal');
     if (modal) {
@@ -83,6 +85,7 @@ function openUserSettings() {
     }
 }
 
+// Close user settings modal and reset form state
 function closeUserSettings() {
     const modal = document.getElementById('userSettingsModal');
     if (modal) {
@@ -101,6 +104,7 @@ function closeUserSettings() {
     }
 }
 
+// Smooth scroll to section within settings modal
 function scrollToSection(sectionName) {
     // Remove active from all nav items
     document.querySelectorAll('.modal-nav-item').forEach(item => {
@@ -135,12 +139,12 @@ window.addEventListener('keydown', function(event) {
     }
 });
 
-// Helper function to get translation
+// Get translation string from window.i18n object
 function __(key) {
     return (window.i18n && window.i18n[key]) || key;
 }
 
-// Toggle password change form
+// Show/hide password change form in settings
 function togglePasswordChange() {
     const form = document.getElementById('password-change-form');
     const button = document.querySelector('.change-password-btn');
@@ -156,14 +160,14 @@ function togglePasswordChange() {
     }
 }
 
-// Auto-scroll chatbox to bottom on new messages
+// Scroll chat container to latest message
 function scrollToBottom(element) {
     if (element) {
         element.scrollTop = element.scrollHeight;
     }
 }
 
-// Initialize auto-scroll when DOM is ready
+// Initialize chat auto-scroll and form handlers on page load
 document.addEventListener('DOMContentLoaded', function() {
     const messagesContainer = document.querySelector('.messages-container');
     
@@ -207,7 +211,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-// Handle message sending via AJAX
+// Send chat message via AJAX and display response
 function sendMessage(event) {
 
     event.preventDefault();
@@ -320,13 +324,15 @@ function sendMessage(event) {
     
     return false;
 }
+
+// Escape HTML entities to prevent XSS
 function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
 }
 
-// Save user preferences
+// Save language and theme preferences via AJAX
 function savePreferences() {
     const language = document.getElementById('language_pref').value;
     const theme = document.getElementById('theme_pref').value;
@@ -352,7 +358,7 @@ function savePreferences() {
     });
 }
 
-// Check for preferences update notification on page load
+// Show toast notification if preferences were just saved
 document.addEventListener('DOMContentLoaded', function() {
     if (sessionStorage.getItem('preferencesUpdated') === 'true') {
         sessionStorage.removeItem('preferencesUpdated');
@@ -371,7 +377,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-
+// Build HTML for AI response metadata (tokens, search queries, sources)
 function createMetadataHtml(metadata) {
     if (!metadata) return '';
     
@@ -444,7 +450,7 @@ function createMetadataHtml(metadata) {
     `;
 }
 
-// Auto-resize textarea as user types
+// Dynamically resize textarea based on content
 function autoResizeTextarea(textarea) {
     // Reset height to auto to get the correct scrollHeight
     textarea.style.height = 'auto';
@@ -452,7 +458,7 @@ function autoResizeTextarea(textarea) {
     textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
 }
 
-// Initialize textarea auto-resize
+// Set up textarea auto-resize on input
 document.addEventListener('DOMContentLoaded', function() {
     const textarea = document.querySelector('.input-container textarea');
     if (textarea) {

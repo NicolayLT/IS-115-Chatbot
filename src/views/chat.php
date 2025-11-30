@@ -1,4 +1,10 @@
-<?php require_once __DIR__ . '/../../config/lang.php'; loadLanguage(); ?>
+<?php
+// Main chat interface view
+require_once __DIR__ . '/../../config/lang.php'; loadLanguage();
+require_once __DIR__ . '/../../src/controllers/AuthController.php';
+$authController = new AuthController();
+$authController->requireLogin(); 
+?>
 <!DOCTYPE html>
 <html lang="<?php echo getHtmlLang(); ?>">
 <head>

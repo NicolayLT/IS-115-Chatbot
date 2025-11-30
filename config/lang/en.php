@@ -1,7 +1,5 @@
 <?php
-/**
- * English Language File
- */
+//English Language File
 return [
     // App name
     'app_name' => 'Next.fm',
