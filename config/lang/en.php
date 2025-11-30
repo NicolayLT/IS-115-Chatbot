@@ -4,7 +4,7 @@
  */
 return [
     // App name
-    'app_name' => 'Music bot',
+    'app_name' => 'Next.fm',
     
     // Login page
     'login' => 'Login',
@@ -34,6 +34,7 @@ return [
     // Chat page
     'chats' => 'Chats',
     'new_chat' => '+ New Chat',
+    'def_chat_title' => 'New Chat',
     'no_previous_chats' => 'No previous chats',
     'logout' => 'Logout',
     'start_conversation' => 'Start a conversation!',

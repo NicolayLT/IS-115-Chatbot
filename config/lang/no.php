@@ -4,47 +4,25 @@
  */
 return [
     // App name
-    'app_name' => 'Musikkbot',
-    
-    // Login page
-    'login' => 'Logg inn',
-    'login_title' => 'Logg inn',
-    'username_or_email' => 'Brukernavn eller e-post',
-    'username_or_email_placeholder' => 'Skriv inn brukernavn eller e-post',
-    'password' => 'Passord',
-    'password_placeholder' => 'Skriv inn passordet ditt',
-    'login_button' => 'Logg inn',
-    'no_account' => 'Har du ikke en konto?',
-    'register_here' => 'Registrer deg her',
-    
-    // Register page
-    'register' => 'Registrer',
-    'create_account' => 'Opprett konto',
-    'username' => 'Brukernavn',
-    'username_placeholder' => 'Velg et brukernavn',
-    'email' => 'E-post',
-    'email_placeholder' => 'Skriv inn e-posten din',
-    'create_password_placeholder' => 'Lag et passord (min. 6 tegn)',
-    'confirm_password' => 'Bekreft passord',
-    'confirm_password_placeholder' => 'Bekreft passordet ditt',
-    'create_account_button' => 'Opprett konto',
-    'have_account' => 'Har du allerede en konto?',
-    'login_here' => 'Logg inn her',
+    'app_name' => 'Next.fm',
     
     // Chat page
-    'chats' => 'Chatter',
-    'new_chat' => '+ Ny chat',
-    'no_previous_chats' => 'Ingen tidligere chatter',
+    'chats' => 'Samtaler',
+    'new_chat' => '+ Ny samtale',
+    'def_chat_title' => 'Ny samtale',
+    'no_previous_chats' => 'Ingen tidligere samtaler',
     'logout' => 'Logg ut',
     'start_conversation' => 'Start en samtale!',
     'ask_anything' => 'Spør om hva som helst...',
     'send' => 'Send',
-    'delete_chat_confirm' => 'Slette denne chatten?',
+    'delete_chat_confirm' => 'Slette denne samtalen?',
     'double_click_edit' => 'Dobbeltklikk for å redigere',
     
     // User Settings Modal
     'user_settings' => 'Brukerinnstillinger',
     'profile_information' => 'Profilinformasjon',
+    'username' => 'Brukernavn',
+    'email' => 'E-post',
     'change_password' => 'Endre passord',
     'hide_password' => 'Skjul passord',
     'current_password' => 'Nåværende passord',

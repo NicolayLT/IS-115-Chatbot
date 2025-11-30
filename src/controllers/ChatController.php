@@ -2,6 +2,7 @@
 
 <?php
  require_once __DIR__ . '/../../config/dbConnection.php';
+ require_once __DIR__ . '/../../config/lang.php';
 
  class ChatController {
     private $pdo;
@@ -46,7 +47,7 @@
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
     
-    /**
+/**
      * Create new chat session
      */
     public function createNewSession() {
@@ -54,8 +55,13 @@
             return null;
         }
         
+        // Ensure language is loaded for translation
+        if (empty($GLOBALS['translations'])) {
+            loadLanguage();
+        }
+        
         $stmt = $this->pdo->prepare("INSERT INTO chat_sessions (user_id, title) VALUES (?, ?)");
-        $stmt->execute([$_SESSION['user_id'], 'New Chat']);
+        $stmt->execute([$_SESSION['user_id'], __('def_chat_title')]);
         return $this->pdo->lastInsertId();
     }
     

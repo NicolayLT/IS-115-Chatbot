@@ -233,8 +233,13 @@
     </div>
 
     <script>
-        // Translated message for JS
-        window.settingsSavedMessage = '<?php echo addslashes(__('preferences_saved')); ?>';
+        // Translations for JavaScript
+        window.i18n = {
+            preferences_saved: '<?php echo addslashes(__('preferences_saved')); ?>',
+            change_password: '<?php echo addslashes(__('change_password')); ?>',
+            hide_password: '<?php echo addslashes(__('hide_password')); ?>',
+            double_click_edit: '<?php echo addslashes(__('double_click_edit')); ?>'
+        };
     </script>
     <script src="assets/js/main.js"></script>
 </body>

@@ -94,7 +94,7 @@ function closeUserSettings() {
         const button = document.querySelector('.change-password-btn');
         if (form && button) {
             form.style.display = 'none';
-            button.textContent = 'Change Password';
+            button.textContent = __('change_password');
             // Clear form fields
             form.querySelectorAll('input').forEach(input => input.value = '');
         }
@@ -156,6 +156,11 @@ window.addEventListener('keydown', function(event) {
     }
 });
 
+// Helper function to get translation
+function __(key) {
+    return (window.i18n && window.i18n[key]) || key;
+}
+
 // Toggle password change form
 function togglePasswordChange() {
     const form = document.getElementById('password-change-form');
@@ -163,10 +168,10 @@ function togglePasswordChange() {
     
     if (form.style.display === 'none') {
         form.style.display = 'block';
-        button.textContent = 'Hide Password';
+        button.textContent = __('hide_password');
     } else {
         form.style.display = 'none';
-        button.textContent = 'Change Password';
+        button.textContent = __('change_password');
         // Clear form fields
         form.querySelectorAll('input').forEach(input => input.value = '');
     }
@@ -371,8 +376,8 @@ function savePreferences() {
 document.addEventListener('DOMContentLoaded', function() {
     if (sessionStorage.getItem('preferencesUpdated') === 'true') {
         sessionStorage.removeItem('preferencesUpdated');
-        // Get translated message from page (set by PHP)
-        const message = window.settingsSavedMessage || 'Settings saved!';
+        // Get translated message
+        const message = __('preferences_saved');
         // Show toast notification
         const toast = document.createElement('div');
         toast.textContent = message;
