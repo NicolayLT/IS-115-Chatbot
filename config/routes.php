@@ -1,1 +1,0 @@
-<!--routes configuration file-->
