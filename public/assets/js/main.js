@@ -412,3 +412,32 @@ function createMetadataHtml(metadata) {
         </div>
     `;
 }
+
+// Auto-resize textarea as user types
+function autoResizeTextarea(textarea) {
+    // Reset height to auto to get the correct scrollHeight
+    textarea.style.height = 'auto';
+    // Set height to scrollHeight (content height)
+    textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
+}
+
+// Initialize textarea auto-resize
+document.addEventListener('DOMContentLoaded', function() {
+    const textarea = document.querySelector('.input-container textarea');
+    if (textarea) {
+        // Auto-resize on input
+        textarea.addEventListener('input', function() {
+            autoResizeTextarea(this);
+        });
+        
+        // Reset height after form submit
+        const form = document.getElementById('chat-form');
+        if (form) {
+            form.addEventListener('submit', function() {
+                setTimeout(() => {
+                    textarea.style.height = 'auto';
+                }, 0);
+            });
+        }
+    }
+});
