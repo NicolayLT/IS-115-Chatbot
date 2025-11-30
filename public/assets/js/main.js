@@ -341,7 +341,6 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
-<<<<<<< HEAD
 // Save user preferences
 function savePreferences() {
     const language = document.getElementById('language_pref').value;
@@ -387,7 +386,6 @@ function showNotification(message) {
         setTimeout(() => notification.remove(), 300);
     }, 2000);
 }
-=======
 function createMetadataHtml(metadata) {
     if (!metadata) return '';
     
@@ -488,4 +486,3 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 });
->>>>>>> 942497dcb7bafff229f384911366505c01a4e716
