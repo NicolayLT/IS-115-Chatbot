@@ -371,20 +371,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-// Show notification toast
-function showNotification(message) {
-    const notification = document.createElement('div');
-    notification.className = 'notification-toast';
-    notification.textContent = message;
-    notification.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#21808d;color:#fff;padding:12px 24px;border-radius:8px;font-weight:500;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:10000;';
-    document.body.appendChild(notification);
-    
-    setTimeout(() => {
-        notification.style.opacity = '0';
-        notification.style.transition = 'opacity 0.3s';
-        setTimeout(() => notification.remove(), 300);
-    }, 2000);
-}
+
 function createMetadataHtml(metadata) {
     if (!metadata) return '';
     
