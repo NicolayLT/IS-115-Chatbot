@@ -354,14 +354,10 @@ function savePreferences() {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            closeUserSettings();
-            // Show toast notification above input area
-            const inputArea = document.querySelector('.input-area');
-            const toast = document.createElement('div');
-            toast.textContent = 'Settings saved!';
-            toast.style.cssText = 'background:#21808d;color:#fff;padding:14px 28px;border-radius:8px;font-weight:500;font-size:14px;text-align:center;margin:0 auto 16px auto;width:fit-content;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
-            inputArea.parentNode.insertBefore(toast, inputArea);
-            setTimeout(() => toast.remove(), 2500);
+            // Store flag to show notification after reload
+            sessionStorage.setItem('preferencesUpdated', 'true');
+            // Reload page to apply language changes
+            location.reload();
         } else {
             alert('Error saving preferences: ' + (data.error || 'Unknown error'));
         }
@@ -370,6 +366,25 @@ function savePreferences() {
         alert('Error: ' + error.message);
     });
 }
+
+// Check for preferences update notification on page load
+document.addEventListener('DOMContentLoaded', function() {
+    if (sessionStorage.getItem('preferencesUpdated') === 'true') {
+        sessionStorage.removeItem('preferencesUpdated');
+        // Get translated message from page (set by PHP)
+        const message = window.settingsSavedMessage || 'Settings saved!';
+        // Show toast notification
+        const toast = document.createElement('div');
+        toast.textContent = message;
+        toast.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#21808d;color:#fff;padding:14px 28px;border-radius:8px;font-weight:500;font-size:14px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.15);z-index:10000;';
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.5s';
+            setTimeout(() => toast.remove(), 500);
+        }, 3000);
+    }
+});
 
 // Show notification toast
 function showNotification(message) {

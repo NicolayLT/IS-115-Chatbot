@@ -1,9 +1,10 @@
+<?php require_once __DIR__ . '/../../config/lang.php'; loadLanguage(); ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?php echo getHtmlLang(); ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel - Music bot</title>
+    <title><?php _e('admin_panel'); ?> - <?php _e('app_name'); ?></title>
     <link rel="stylesheet" href="assets/css/stylesheet.slim.css">
 </head>
 
@@ -12,13 +13,13 @@
         <!-- Admin Header -->
         <header class="admin-header">
             <div class="admin-header-left">
-                <h1>Admin Panel</h1>
-                <span class="admin-badge">Administrator</span>
+                <h1><?php _e('admin_panel'); ?></h1>
+                <span class="admin-badge"><?php _e('administrator'); ?></span>
             </div>
             <div class="admin-header-right">
-                <span>Logged in as: <strong><?php echo htmlspecialchars($_SESSION['username'] ?? 'Admin'); ?></strong></span>
-                <a href="index.php" class="btn">Back to Chat</a>
-                <a href="index.php?logout=true" class="btn btn-secondary">Logout</a>
+                <span><?php _e('logged_in_as'); ?>: <strong><?php echo htmlspecialchars($_SESSION['username'] ?? 'Admin'); ?></strong></span>
+                <a href="index.php" class="btn"><?php _e('back_to_chat'); ?></a>
+                <a href="index.php?logout=true" class="btn btn-secondary"><?php _e('logout'); ?></a>
             </div>
         </header>
 
@@ -49,7 +50,7 @@
                     </div>
                     <div class="stat-content">
                         <span class="stat-value"><?php echo $totalUsers ?? 0; ?></span>
-                        <span class="stat-label">Total Users</span>
+                        <span class="stat-label"><?php _e('total_users'); ?></span>
                     </div>
                 </div>
 
@@ -61,7 +62,7 @@
                     </div>
                     <div class="stat-content">
                         <span class="stat-value"><?php echo $totalSessions ?? 0; ?></span>
-                        <span class="stat-label">Chat Sessions</span>
+                        <span class="stat-label"><?php _e('chat_sessions'); ?></span>
                     </div>
                 </div>
 
@@ -75,7 +76,7 @@
                     </div>
                     <div class="stat-content">
                         <span class="stat-value"><?php echo $totalMessages ?? 0; ?></span>
-                        <span class="stat-label">Total Messages</span>
+                        <span class="stat-label"><?php _e('total_messages'); ?></span>
                     </div>
                 </div>
             </div>
@@ -83,18 +84,18 @@
             <!-- Admin User Table -->
             <div class="admin-section">
                 <div class="admin-section-header">
-                    <h2>Administrator</h2>
+                    <h2><?php _e('administrator'); ?></h2>
                 </div>
                 <?php if ($adminUser): ?>
                     <div class="admin-table-container">
                         <table class="admin-table">
                             <thead>
                                 <tr>
-                                    <th>ID</th>
-                                    <th>Username</th>
-                                    <th>Email</th>
-                                    <th>Created</th>
-                                    <th>Last Updated</th>
+                                    <th><?php _e('id'); ?></th>
+                                    <th><?php _e('username'); ?></th>
+                                    <th><?php _e('email'); ?></th>
+                                    <th><?php _e('created'); ?></th>
+                                    <th><?php _e('last_updated'); ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -109,16 +110,16 @@
                         </table>
                     </div>
                 <?php else: ?>
-                    <p class="admin-empty">No admin user found.</p>
+                    <p class="admin-empty"><?php _e('no_admin_found'); ?></p>
                 <?php endif; ?>
             </div>
 
             <!-- Users Table -->
             <div class="admin-section">
                 <div class="admin-section-header">
-                    <h2>All Users</h2>
+                    <h2><?php _e('all_users'); ?></h2>
                     <div class="page-count">
-                        <span class="page-count">Showing <?php echo count($users ?? []); ?> of <?php echo $totalRegularUsers ?? 0; ?> users</span>
+                        <span class="page-count"><?php _e('showing'); ?> <?php echo count($users ?? []); ?> <?php _e('of'); ?> <?php echo $totalRegularUsers ?? 0; ?> <?php _e('users'); ?></span>
                     </div>
                 </div>
                 <?php if (!empty($users)): ?>
@@ -126,12 +127,12 @@
                         <table class="admin-table">
                             <thead>
                                 <tr>
-                                    <th>ID</th>
-                                    <th>Username</th>
-                                    <th>Email</th>
-                                    <th>Messages</th>
-                                    <th>Created</th>
-                                    <th>Last Updated</th>
+                                    <th><?php _e('id'); ?></th>
+                                    <th><?php _e('username'); ?></th>
+                                    <th><?php _e('email'); ?></th>
+                                    <th><?php _e('messages'); ?></th>
+                                    <th><?php _e('created'); ?></th>
+                                    <th><?php _e('last_updated'); ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -149,15 +150,15 @@
                         </table>
                     </div>
                 <?php else: ?>
-                    <p class="admin-empty">No users found.</p>
+                    <p class="admin-empty"><?php _e('no_users_found'); ?></p>
                 <?php endif; ?>
                 
                 <?php if (isset($totalPages) && $totalPages > 1): ?>
                 <!-- Pagination -->
                 <div class="admin-pagination">
                     <?php if ($currentPage > 1): ?>
-                        <a href="?page=admin&p=1" class="pagination-btn" title="First page">&laquo;</a>
-                        <a href="?page=admin&p=<?php echo $currentPage - 1; ?>" class="pagination-btn" title="Previous page">&lsaquo;</a>
+                        <a href="?page=admin&p=1" class="pagination-btn" title="<?php _e('first_page'); ?>">&laquo;</a>
+                        <a href="?page=admin&p=<?php echo $currentPage - 1; ?>" class="pagination-btn" title="<?php _e('previous_page'); ?>">&lsaquo;</a>
                     <?php endif; ?>
                     
                     <?php
@@ -181,11 +182,11 @@
                     <?php endif; ?>
                     
                     <?php if ($currentPage < $totalPages): ?>
-                        <a href="?page=admin&p=<?php echo $currentPage + 1; ?>" class="pagination-btn" title="Next page">&rsaquo;</a>
-                        <a href="?page=admin&p=<?php echo $totalPages; ?>" class="pagination-btn" title="Last page">&raquo;</a>
+                        <a href="?page=admin&p=<?php echo $currentPage + 1; ?>" class="pagination-btn" title="<?php _e('next_page'); ?>">&rsaquo;</a>
+                        <a href="?page=admin&p=<?php echo $totalPages; ?>" class="pagination-btn" title="<?php _e('last_page'); ?>">&raquo;</a>
                     <?php endif; ?>
                     
-                    <span class="pagination-info">Page <?php echo $currentPage; ?> of <?php echo $totalPages; ?></span>
+                    <span class="pagination-info"><?php _e('page'); ?> <?php echo $currentPage; ?> <?php _e('of'); ?> <?php echo $totalPages; ?></span>
                 </div>
                 <?php endif; ?>
             </div>
