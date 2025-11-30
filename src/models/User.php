@@ -1,5 +1,5 @@
-<!-- user model -->
 <?php
+// User model
 class User {
     private $db;
 
@@ -143,6 +143,23 @@ class User {
         $stmt = $this->db->prepare("UPDATE users SET password = :password WHERE id = :id");
         return $stmt->execute([
             ':password' => $hashedPassword,
+            ':id' => $userId
+        ]);
+    }
+
+    /**
+     * Update user preferences
+     * @param int $userId
+     * @param string $language ('NO' or 'ENG')
+     * @param string $theme ('light' or 'dark')
+     * @return bool
+     */
+    public function updatePreferences($userId, $language, $theme)
+    {
+        $stmt = $this->db->prepare("UPDATE users SET language_preference = :language, theme_preference = :theme WHERE id = :id");
+        return $stmt->execute([
+            ':language' => $language,
+            ':theme' => $theme,
             ':id' => $userId
         ]);
     }

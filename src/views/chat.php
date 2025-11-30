@@ -139,17 +139,17 @@
                         <div id="section-preferences">
                             <h3>Preferences</h3>
                             <div class="form-group">
-                                <label>Language</label>
-                                <select class="modal-select">
-                                    <option>English</option>
-                                    <option>Norwegian</option>
+                                <label for="language_pref">Language</label>
+                                <select id="language_pref" class="modal-select">
+                                    <option value="ENG" <?php echo ($_SESSION['language_preference'] ?? 'ENG') === 'ENG' ? 'selected' : ''; ?>>English</option>
+                                    <option value="NO" <?php echo ($_SESSION['language_preference'] ?? 'ENG') === 'NO' ? 'selected' : ''; ?>>Norwegian</option>
                                 </select>
                             </div>
                             <div class="form-group form-group-spaced">
-                                <label>Theme</label>
-                                <select class="modal-select">
-                                    <option>Light</option>
-                                    <option>Dark</option>
+                                <label for="theme_pref">Theme</label>
+                                <select id="theme_pref" class="modal-select">
+                                    <option value="light" <?php echo ($_SESSION['theme_preference'] ?? 'light') === 'light' ? 'selected' : ''; ?>>Light</option>
+                                    <option value="dark" <?php echo ($_SESSION['theme_preference'] ?? 'light') === 'dark' ? 'selected' : ''; ?>>Dark</option>
                                 </select>
                             </div>
                         </div>
@@ -166,7 +166,7 @@
                     </div>
                     
                     <div class="modal-footer">
-                        <button class="btn btn-primary">Save Changes</button>
+                        <button class="btn btn-primary" onclick="savePreferences()">Save Changes</button>
                         <button class="btn" onclick="closeUserSettings()">Cancel</button>
                     </div>
                 </div>

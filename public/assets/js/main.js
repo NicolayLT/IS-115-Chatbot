@@ -341,6 +341,51 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
+// Save user preferences
+function savePreferences() {
+    const language = document.getElementById('language_pref').value;
+    const theme = document.getElementById('theme_pref').value;
+    
+    fetch('save_preferences.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `language=${language}&theme=${theme}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeUserSettings();
+            // Show toast notification above input area
+            const inputArea = document.querySelector('.input-area');
+            const toast = document.createElement('div');
+            toast.textContent = 'Settings saved!';
+            toast.style.cssText = 'background:#21808d;color:#fff;padding:14px 28px;border-radius:8px;font-weight:500;font-size:14px;text-align:center;margin:0 auto 16px auto;width:fit-content;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
+            inputArea.parentNode.insertBefore(toast, inputArea);
+            setTimeout(() => toast.remove(), 2500);
+        } else {
+            alert('Error saving preferences: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        alert('Error: ' + error.message);
+    });
+}
+
+// Show notification toast
+function showNotification(message) {
+    console.log('showNotification called:', message);
+    const notification = document.createElement('div');
+    notification.className = 'notification-toast';
+    notification.textContent = message;
+    notification.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#21808d;color:#fff;padding:12px 24px;border-radius:8px;font-weight:500;box-shadow:0 4px 6px rgba(0,0,0,0.1);z-index:10000;';
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transition = 'opacity 0.3s';
+        setTimeout(() => notification.remove(), 300);
+    }, 2000);
+}
 function createMetadataHtml(metadata) {
     if (!metadata) return '';
     
