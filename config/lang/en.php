@@ -92,4 +92,17 @@ return [
     // Languages
     'english' => 'English',
     'norwegian' => 'Norwegian',
+    
+    // Password Reset
+    'forgot_password' => 'Forgot Password?',
+    'click_here' => 'Click here',
+    'forgot_password_description' => 'Enter your email address and we\'ll send you a link to reset your password.',
+    'send_reset_link' => 'Send Reset Link',
+    'back_to_login' => 'Back to Login',
+    'reset_password' => 'Reset Password',
+    'new_password_placeholder' => 'Enter new password',
+    'reset_password_button' => 'Reset Password',
+    'request_new_link' => 'Request a new reset link',
+    'password_reset_success' => 'Your password has been reset successfully!',
+    'invalid_reset_token' => 'Invalid or expired reset link. Please request a new one.',
 ];

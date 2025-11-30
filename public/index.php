@@ -48,6 +48,48 @@ if ($page === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['
 }
 
 // Redirect unauthenticated users to login/register
+if ($page === 'forgot_password') {
+    $success = '';
+    
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['forgot_password'])) {
+        $email = trim($_POST['email'] ?? '');
+        
+        if ($authController->requestPasswordReset($email)) {
+            $success = 'If an account with that email exists, a password reset link has been sent.';
+        } else {
+            $errors = $authController->getErrors();
+        }
+    }
+    
+    require_once __DIR__ . '/../src/views/forgot_password.php';
+    exit;
+}
+
+// Handle reset password page
+if ($page === 'reset_password') {
+    $token = $_GET['token'] ?? '';
+    $validToken = $authController->validateResetToken($token);
+    $success = '';
+    
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
+        $token = $_POST['token'] ?? '';
+        $newPassword = $_POST['new_password'] ?? '';
+        $confirmPassword = $_POST['confirm_password'] ?? '';
+        
+        if ($authController->resetPassword($token, $newPassword, $confirmPassword)) {
+            $success = 'Your password has been reset successfully!';
+            $validToken = false; // Hide the form
+        } else {
+            $errors = $authController->getErrors();
+            $validToken = $authController->validateResetToken($token); // Re-check
+        }
+    }
+    
+    require_once __DIR__ . '/../src/views/reset_password.php';
+    exit;
+}
+
+// Check if user is logged in
 if (!$authController->isLoggedIn()) {
     if ($page === 'register') {
         require_once __DIR__ . '/../src/views/register.php';

@@ -27,6 +27,7 @@ return [
     'hide_password' => 'Skjul passord',
     'current_password' => 'Nåværende passord',
     'new_password' => 'Nytt passord',
+    'confirm_password' => 'Bekreft passord',
     'update_password' => 'Oppdater passord',
     'cancel' => 'Avbryt',
     'preferences' => 'Innstillinger',
