@@ -204,16 +204,14 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Attach AJAX handler to chat form
-    const chatForm = document.getElementById('chat-form');
+    const chatForm = document.querySelector('.input-area form');
     if (chatForm) {
         console.log('Chat form found, attaching event listener');
         
         chatForm.addEventListener('submit', function(e) {
             console.log('Form submit event triggered');
-            e.preventDefault();
-            e.stopPropagation();
-            sendMessage(this);
-        });
+            sendMessage(e);
+        }, true);
         
         // Handle Enter key in textarea
         const textarea = chatForm.querySelector('textarea[name="message"]');
@@ -223,7 +221,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
                     console.log('Enter key pressed, triggering submit');
-                    sendMessage(chatForm);
+                    const submitEvent = new Event('submit', { 
+                        bubbles: true, 
+                        cancelable: true 
+                    });
+                    chatForm.dispatchEvent(submitEvent);
                 }
             });
         }
@@ -233,7 +235,12 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Handle message sending via AJAX
-function sendMessage(form) {
+function sendMessage(event) {
+    console.log('sendMessage called');
+    event.preventDefault();
+    event.stopPropagation();
+    
+    const form = event.target;
     const textarea = form.querySelector('textarea[name="message"]');
     const userMessage = textarea.value.trim();
     
@@ -295,20 +302,29 @@ function sendMessage(form) {
                 const aiMessageDiv = document.createElement('div');
                 aiMessageDiv.className = 'message assistant';
                 
-                let metadataHtml = '';
+                // Build message content with metadata
+                let messageHtml = `<div class="message-content">${data.formatted_response}</div>`;
+                
+                // Add metadata display if available
                 if (data.metadata) {
-                    metadataHtml = createMetadataHtml(data.metadata);
+                    console.log('Metadata received:', data.metadata);
+                    const metadataHtml = createMetadataHtml(data.metadata);
+                    if (metadataHtml) {
+                        messageHtml += metadataHtml;
+                    }
                 }
                 
-                aiMessageDiv.innerHTML = `<div class="message-content">${data.formatted_response}</div>${metadataHtml}`;
+                aiMessageDiv.innerHTML = messageHtml;
                 messagesContainer.appendChild(aiMessageDiv);
                 
-                const toggle = aiMessageDiv.querySelector('.metadata-toggle');
-                if (toggle) {
-                    toggle.addEventListener('click', function() {
-                        this.classList.toggle('expanded');
+                // Add event listener for metadata toggle
+                const metadataToggle = aiMessageDiv.querySelector('.metadata-toggle');
+                if (metadataToggle) {
+                    metadataToggle.addEventListener('click', function() {
                         const content = this.nextElementSibling;
+                        const arrow = this.querySelector('.arrow');
                         content.classList.toggle('show');
+                        this.classList.toggle('expanded');
                     });
                 }
                 
@@ -390,12 +406,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 3000);
     }
 });
-
-// Apply theme to body
-function applyTheme(theme) {
-    document.body.classList.remove('light-mode', 'dark-mode');
-    document.body.classList.add(theme === 'dark' ? 'dark-mode' : 'light-mode');
-}
 
 // Show notification toast
 function showNotification(message) {
