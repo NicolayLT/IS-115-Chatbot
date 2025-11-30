@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS user_sessions (
     INDEX idx_user_id (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Password reset tokens table
 CREATE TABLE IF NOT EXISTS password_resets_token (
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(255) NOT NULL,
