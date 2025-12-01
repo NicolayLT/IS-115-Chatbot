@@ -169,6 +169,17 @@ function scrollToBottom(element) {
 
 // Initialize chat auto-scroll and form handlers on page load
 document.addEventListener('DOMContentLoaded', function() {
+    // Auto-open user settings modal if there are password change errors/success
+    if (document.body.hasAttribute('data-open-password-modal')) {
+        openUserSettings();
+        // Also show the password change form
+        const form = document.getElementById('password-change-form');
+        const button = document.querySelector('.change-password-btn');
+        if (form && button) {
+            form.style.display = 'block';
+            button.textContent = __('hide_password');
+        }
+    }
     const messagesContainer = document.querySelector('.messages-container');
     
     if (messagesContainer) {

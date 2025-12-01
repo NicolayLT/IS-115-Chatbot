@@ -14,7 +14,10 @@ $authController->requireLogin();
     <link rel="stylesheet" href="assets/css/stylesheet.slim.css">
 </head>
 
-<body class="<?php echo ($_SESSION['theme_preference'] ?? 'light') === 'dark' ? 'dark-mode' : 'light-mode'; ?>">
+<body class="<?php echo ($_SESSION['theme_preference'] ?? 'light') === 'dark' ? 'dark-mode' : 'light-mode'; ?>"
+    <?php if (isset($_SESSION['password_change_errors']) || isset($_SESSION['password_change_success'])): ?>
+    data-open-password-modal="true"
+    <?php endif; ?>>
 <?php require_once __DIR__ . '/../../config/responseFormat.php'; ?>
     <div class="container">
         <!-- Sidebar -->
